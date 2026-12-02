@@ -5,3 +5,7 @@ dist/
 .idea/
 .claude/settings.local.json
 backups/
+
+# Eigenständiges Repo (privat: keevy109/matchtracker-service), nicht Teil dieser Seite
+/matchtracker-service/
+.claude/worktrees/
