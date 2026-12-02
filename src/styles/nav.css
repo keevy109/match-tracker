@@ -3,6 +3,7 @@
 .nav > * { pointer-events: auto; }
 /* Nur die Bar trägt das Glas; die Spielstand-Leiste darunter bleibt durchsichtig. */
 .nav-bar {
+  position: relative; z-index: 1;
   background: var(--nav-bg);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(14px);
@@ -45,8 +46,31 @@
   transition: color 0.15s, border-color 0.15s; margin-left: 4px;
 }
 .nav-theme:hover { color: var(--text); border-color: var(--muted); }
+.nav-menu { display: flex; align-items: center; gap: 4px; }
+.nav-toggle { display: none; }
+
+/* Mobil: Textlinks wandern in ein aufklappbares Menü unter der Leiste. */
 @media (max-width: 600px) {
-  .nav-links .nav-link:not(.highlight) { display: none; }
+  .nav-toggle {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 34px; height: 30px; margin-left: 4px; padding: 0 8px;
+    background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+  }
+  .nav-toggle span {
+    display: block; height: 2px; background: var(--text); border-radius: 1px;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nav-menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0; padding: 8px 12px 12px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+  }
+  .nav.menu-open .nav-menu { display: flex; }
+  .nav-menu .nav-link { font-size: 13px; padding: 12px 10px; }
 }
 
 /* ── Spielstand-Leiste unter der Navigation ───────────────────── */

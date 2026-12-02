@@ -47,6 +47,17 @@ initSplash();
 // Navi-Höhe als CSS-Variable: Bezugspunkt für sticky Elemente und Ankersprünge,
 // die Spielstand-Leiste macht die Navigation nachträglich höher.
 const nav = document.querySelector('.nav');
+// Mobiles Hamburger-Menü: schließt bei Linkklick, Escape und Klick außerhalb.
+const navToggle = document.getElementById('navToggle');
+const setNavMenu = open => {
+  nav.classList.toggle('menu-open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+};
+navToggle.addEventListener('click', () => setNavMenu(!nav.classList.contains('menu-open')));
+document.getElementById('navMenu').addEventListener('click', e => { if (e.target.closest('a')) setNavMenu(false); });
+document.addEventListener('click', e => { if (!nav.contains(e.target)) setNavMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('menu-open')) { setNavMenu(false); navToggle.focus(); } });
 const publishNavHeight = () => document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
 publishNavHeight();
 if (typeof ResizeObserver === 'function') new ResizeObserver(publishNavHeight).observe(nav);
