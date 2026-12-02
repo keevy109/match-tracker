@@ -39,6 +39,10 @@
         <div class="hero-stat-val" data-match-stat="abandoned">–</div>
         <div class="hero-stat-label">Spiel abgebrochen</div>
       </div>
+      <div>
+        <div class="hero-stat-val" data-match-stat="cancelled">–</div>
+        <div class="hero-stat-label">Spiel abgesetzt</div>
+      </div>
     </div>
   </div>
 </section>

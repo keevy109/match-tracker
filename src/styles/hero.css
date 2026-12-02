@@ -42,7 +42,7 @@
 }
 .hero-stat-label {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted); margin-top: 4px;
+  text-transform: uppercase; color: var(--text); margin-top: 4px;
 }
 
 /* ── Ticker Feature ────────────────────────────────────────────── */

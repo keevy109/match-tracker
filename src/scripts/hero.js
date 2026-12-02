@@ -1,7 +1,7 @@
-import { loadMatchRecords } from './api.js';
+import { loadSeasonStats } from './api.js';
 export async function init() {
   try {
-    const totals = globalThis.MatchTrackerStats.summarizeMatches(await loadMatchRecords());
+    const totals = await loadSeasonStats();
     document.querySelectorAll('[data-match-stat]').forEach(el => {
       el.textContent = totals[el.dataset.matchStat];
     });
