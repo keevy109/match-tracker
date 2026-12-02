@@ -32,9 +32,9 @@ const SORT_COLS = [
   { field: null,       label: '',       right: false },
   { field: 'name',     label: 'Name',   right: false },
   { field: 'goals',    label: 'Tore',   right: true  },
-  { field: 'goalsPerGame', label: 'Ø Tore', right: true, title: 'Tore pro Spiel' },
-  { field: 'games',    label: 'Spiele', right: true  },
-  { field: 'training', label: 'Training', right: true  },
+  { field: 'goalsPerGame', label: 'Ø Tore', short: 'Ø', right: true, title: 'Tore pro Spiel' },
+  { field: 'games',    label: 'Spiele', short: 'Sp.', right: true  },
+  { field: 'training', label: 'Training', short: 'Tr.', right: true  },
 ];
 
 function sortedSquad() {
@@ -61,7 +61,12 @@ function renderSortHeader(container) {
     const active = sortField === col.field;
     const arrow  = active ? (sortDir > 0 ? ' ↑' : ' ↓') : '';
     const cls    = 'kl-sort-btn' + (active ? ' kl-sort-active' : '') + (col.right ? ' kl-sort-right' : ' kl-sort-num');
-    return `<button class="${cls}" data-sort="${col.field}"${col.title ? ` title="${col.title}"` : ''}>${col.label}${arrow}</button>`;
+    const title  = col.title || (col.short ? col.label : '');
+    // Kurzform für die schmale Liste; welche sichtbar ist, entscheidet kader.css
+    const label  = col.short
+      ? `<span class="kl-sort-long">${col.label}</span><span class="kl-sort-short">${col.short}</span>`
+      : col.label;
+    return `<button class="${cls}" data-sort="${col.field}"${title ? ` title="${title}"` : ''}>${label}${arrow}</button>`;
   }).join('');
 
   header.querySelectorAll('.kl-sort-btn').forEach(btn => {
