@@ -13,6 +13,15 @@ function dbUrl(path, query = '') {
   return url.href;
 }
 
+// Schreibzugriffe brauchen das ID-Token der Anmeldung (siehe public/access-guard.js
+// und database.rules.json). Lesen bleibt ohne Token, damit die Website öffentlich bleibt.
+async function authUrl(path) {
+  const url = new URL(dbUrl(path));
+  const token = await globalThis.MatchTrackerAccess?.token?.();
+  if (token) url.searchParams.set('auth', token);
+  return url.href;
+}
+
 // Mehrere Bereiche der Seite lesen beim Start dieselben Pfade. Gleichzeitige und
 // kurz aufeinanderfolgende Lesezugriffe teilen sich deshalb eine Anfrage.
 const READ_CACHE_MS = 60000;
@@ -115,12 +124,12 @@ export async function load(collection) {
 export async function save(collection, data) {
   forgetReads();
   if (collection === 'kader') {
-    const res = await fetch(dbUrl(`app/squad`), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal:AbortSignal.timeout(10000)});
+    const res = await fetch(await authUrl(`app/squad`), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal:AbortSignal.timeout(10000)});
     if (!res.ok) throw new Error('Gemeinsamer Kader konnte nicht gespeichert werden.');
   }
   if (collection === 'news') return saveNews(data);
   if (collection === 'trainer') {
-    const res = await fetch(dbUrl(`app/${collection}`), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal:AbortSignal.timeout(10000)});
+    const res = await fetch(await authUrl(`app/${collection}`), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal:AbortSignal.timeout(10000)});
     if (!res.ok) throw new Error('Gemeinsame Inhalte konnten nicht gespeichert werden.');
     return;
   }
@@ -138,7 +147,7 @@ async function imageHash(value) {
   return Array.from(new Uint8Array(digest).slice(0, 16), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 async function patchRoot(updates, timeoutMs) {
-  const res = await fetch(dbUrl(''), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(updates), signal:AbortSignal.timeout(timeoutMs)});
+  const res = await fetch(await authUrl(''), {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(updates), signal:AbortSignal.timeout(timeoutMs)});
   if (!res.ok) throw new Error('Gemeinsame Inhalte konnten nicht gespeichert werden.');
 }
 // Speichert Beiträge und neue Bilder in einem Schritt und liefert die gespeicherte Liste.
@@ -211,7 +220,7 @@ export async function saveTrackedSchedule(items) {
     updates[`app/schedule/${id}`] = fixture;
   });
 
-  const res = await fetch(dbUrl(''), {
+  const res = await fetch(await authUrl(''), {
     method:'PATCH',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(updates),
@@ -227,7 +236,7 @@ export async function loadTrackedTeams() {
 export async function saveTrackedTeams(clubs) {
   forgetReads();
   const teams = globalThis.MatchTrackerTeams.merge(await remote('app/teams', {fresh:true, timeoutMs:30000}), clubs);
-  const res = await fetch(dbUrl(`app/teams`), {
+  const res = await fetch(await authUrl(`app/teams`), {
     method:'PUT',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(teams),
@@ -242,7 +251,7 @@ export async function loadTrainingSessions() {
 
 export async function saveTrainingSession(id, session) {
   forgetReads();
-  const res = await fetch(dbUrl(`trainingSessions/${encodeURIComponent(id)}`), {
+  const res = await fetch(await authUrl(`trainingSessions/${encodeURIComponent(id)}`), {
     method:'PUT',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(session),
@@ -253,7 +262,7 @@ export async function saveTrainingSession(id, session) {
 
 export async function deleteTrainingSession(id) {
   forgetReads();
-  const res = await fetch(dbUrl(`trainingSessions/${encodeURIComponent(id)}`), {
+  const res = await fetch(await authUrl(`trainingSessions/${encodeURIComponent(id)}`), {
     method:'DELETE',
     signal:AbortSignal.timeout(10000),
   });
