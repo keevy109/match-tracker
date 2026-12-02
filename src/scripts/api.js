@@ -171,8 +171,13 @@ export function newsImage(value) {
   return newsImageCache.get(key).catch(() => '');
 }
 
-export async function loadMatchRecords() {
-  return loadMatchSummaries(await remote('app/schedule'));
+// Hero-Zahlen: Spielstatistik plus abgesetzte Spiele, die keine Spieldaten haben.
+export async function loadSeasonStats() {
+  const schedule = await remote('app/schedule');
+  const totals = globalThis.MatchTrackerStats.summarizeMatches(await loadMatchSummaries(schedule));
+  totals.cancelled = Object.values(schedule || {})
+    .filter(item => item && item.archived !== true && item.cancelled === true).length;
+  return totals;
 }
 
 export async function loadLatestTicker() {
