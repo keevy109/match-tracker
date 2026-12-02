@@ -30,7 +30,7 @@
 }
 .match-card-result.win  { color: #4d7a00; }
 .match-card-result.loss { color: var(--red); }
-.match-card-result.abandoned { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.match-card-result.abandoned, .match-card-result.cancelled { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
 .badge {
   display: inline-block; font-family: var(--mono); font-size: 10px;
   letter-spacing: 0.08em; text-transform: uppercase;
@@ -43,3 +43,5 @@
 .match-card-link:hover { text-decoration:none; }
 .match-card-link:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 .match-card-ticker { display:block; margin-top:6px; color:var(--accent); font-size:11px; font-weight:600; }
+
+.match-card.is-cancelled .match-card-teams > .match-card-team span { text-decoration: line-through; text-decoration-color: var(--muted); }

@@ -110,3 +110,30 @@ test('only actual completed ticker records expose a historical ticker link',()=>
  const rows=normalize({1:{id:1},2:{id:2},3:{id:3},4:{id:4,result:'3:0'}},{1:{matchFinished:true,homeScore:2,awayScore:1},2:{matchFinished:true,abandoned:true},3:{matchFinished:false}},'2026-10-10');
  assert.deepEqual(Array.from(rows,m=>m.tickerId),['1','2',null,null]);
 });
+
+test('a cancelled fixture stays in the schedule without result, ticker or statistics', () => {
+  const schedule = {
+    1: {id: 1, date: '2026-12-05', time: '10:00', isHome: true, opponent: 'A', cancelled: true},
+    2: {id: 2, date: '2026-12-12', time: '10:00', isHome: true, opponent: 'B'},
+  };
+  const matches = {1: {matchFinished: true, homeScore: 3, awayScore: 0, events: {}}};
+  const [cancelled, next] = normalize(schedule, matches, '2026-12-01');
+  assert.equal(cancelled.status, 'cancelled');
+  assert.equal(cancelled.cancelled, true);
+  assert.equal(cancelled.result, null);
+  assert.equal(cancelled.tickerId, null);
+  assert.equal(next.status, 'next');
+  assert.deepEqual(Object.keys(visibleMatches(matches, schedule)), []);
+  assert.equal(context.MatchTrackerSchedule.latestTicker(schedule, matches), null);
+  const [reporter] = context.MatchTrackerSchedule.reporterSchedule(schedule, matches);
+  assert.equal(reporter.cancelled, true);
+  assert.equal(reporter.result, null);
+});
+
+test('the admin can set and clear the cancelled flag', () => {
+  const current = {1: {id: 1, opponent: 'A', isHome: true}};
+  const set = mergeAdminSchedule(current, [{id: 1, opponent: 'A', home: true, cancelled: true}]);
+  assert.equal(set['1'].cancelled, true);
+  const cleared = mergeAdminSchedule(set, [{id: 1, opponent: 'A', home: true}]);
+  assert.equal(cleared['1'].cancelled, false);
+});

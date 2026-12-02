@@ -35,14 +35,15 @@ function render(matches, clubs = []) {
     return;
   }
 
-  const total  = sorted.length;
-  const played = sorted.filter(m => m.result || m.abandoned).length;
+  // Abgesetzte Spiele stehen im Plan, zählen aber nicht als Spiel der Saison.
+  const total  = sorted.filter(m => !m.cancelled).length;
+  const played = sorted.filter(m => !m.cancelled && (m.result || m.abandoned)).length;
   const badge  = document.querySelector('.section-title .placeholder-badge');
   if (badge) badge.textContent = `${played}/${total}`;
 
   container.innerHTML = sorted.map(m => {
     const { day, month } = formatDate(m.date);
-    const isPast   = !!m.result || m.abandoned === true;
+    const isPast   = !!m.result || m.abandoned === true || m.cancelled === true;
     const isNext   = m.status === 'next';
     const isFuture = !isPast && !isNext;
 
@@ -63,7 +64,9 @@ function render(matches, clubs = []) {
     const meta  = [venue, m.time ? m.time + ' Uhr' : ''].filter(Boolean).join(' · ');
 
     let rightCol = '';
-    if (m.abandoned) {
+    if (m.cancelled) {
+      rightCol = '<div class="match-card-result cancelled">Abgesetzt</div>';
+    } else if (m.abandoned) {
       rightCol = '<div class="match-card-result abandoned">Abbruch</div>';
     } else if (isPast) {
       const [hs, as] = (m.result || '0:0').split(':').map(Number);
@@ -82,7 +85,7 @@ function render(matches, clubs = []) {
       ? `${import.meta.env.BASE_URL}match-tracker.html?ticker=${encodeURIComponent(m.tickerId)}` : null;
     const tag = tickerUrl ? 'a' : 'div';
     const linkAttr = tickerUrl ? ` href="${escAttr(tickerUrl)}" target="_blank" rel="noopener" aria-label="Ticker: SSV Berghausen gegen ${escAttr(m.opponent)} vom ${escAttr(m.date || '')}"` : '';
-    return `<${tag} class="match-card${tickerUrl ? ' match-card-link' : ''}"${linkAttr}${styleAttr ? ` style="${styleAttr}"` : ''}>
+    return `<${tag} class="match-card${tickerUrl ? ' match-card-link' : ''}${m.cancelled ? ' is-cancelled' : ''}"${linkAttr}${styleAttr ? ` style="${styleAttr}"` : ''}>
       <div class="match-card-date"><strong>${day}</strong>${month}</div>
       <div>
         <div class="match-card-teams">${teams} ${badgeHtml}</div>
