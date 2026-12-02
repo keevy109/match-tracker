@@ -3875,6 +3875,7 @@ let firebaseReady = false;
 let syncWritePromise = Promise.resolve();
 
 function initFirebase() {
+  if (firebaseReady) return true;
   if (!FIREBASE_CONFIG.databaseURL || typeof firebase === 'undefined') return false;
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
@@ -4762,26 +4763,29 @@ window.TrackerScoreboard = {
 <!-- Firebase SDK – muss VOR dem Startup-Code geladen sein -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script>
 // ─── ACCESS GUARD: block direct access without ?ticker ───────────────────────
-function checkAccess() {
+async function checkAccess() {
   const params = new URLSearchParams(window.location.search);
   if (params.has('ticker') || params.get('dev') === '1') return true; // Öffentliche Ansichten immer erlaubt
-  if (MatchTrackerAccess.check()) return true;
+  // Reporter melden sich mit Firebase-Konto an; nur angemeldete Konten dürfen schreiben.
+  const auth = initFirebase() && typeof firebase.auth === 'function' ? firebase.auth() : null;
+  if (await MatchTrackerAccess.check({auth})) return true;
   MatchTrackerAccess.deny();
   return false;
 }
 
 // ─── STARTUP: Check ticker mode or init Firebase ─────────────────────────────
 // Läuft NACH dem Firebase SDK → firebase ist jetzt definiert
-(function() {
+(async function() {
   if (ANONYMOUS_SCOREBOARD) {
     storageReady=true;
     document.getElementById('storageLoading').style.display='none';
     document.getElementById('devBanner').hidden=true;
     return;
   }
-  if (!checkAccess()) return;
+  if (!(await checkAccess())) return;
   const params = new URLSearchParams(window.location.search);
   const tickerId = params.get('ticker');
   // Explicit isolated fixture path: never initialize Firebase or restore/save matches.

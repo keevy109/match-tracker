@@ -6,7 +6,7 @@ const html=fs.readFileSync('match-tracker.html','utf8');
 const source=html.slice(html.indexOf('function updateFeedMatchTime('),html.indexOf('function updateDevTickerClock('));
 test('feed clock follows elapsed time, pauses and terminal match states',()=>{
  let live=false;
- const clock={classList:{toggle:(name,value)=>{live=value;},remove:()=>{live=false;}}};
+ const clock={replaceChildren(){},classList:{toggle:(name,value)=>{live=value;},remove:()=>{live=false;}}};
  const c=vm.createContext({document:{getElementById:()=>clock},Date:{now:()=>160000}});
  vm.runInContext(source,c);
  c.updateFeedMatchTime({timerBase:100000,timerOffset:125});

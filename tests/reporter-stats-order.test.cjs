@@ -39,7 +39,7 @@ test('reporter startup redraws goal cards after restoring the match and recalcul
     document:{getElementById:()=>({style:{}})},
     matchSnapshot:()=>({}), updateTickerUI(){}, storageStatus(){},
   });
-  vm.runInContext(html.slice(html.lastIndexOf('(function() {'),html.lastIndexOf('</script>')),c);
+  await vm.runInContext(html.slice(html.lastIndexOf('(async function() {'),html.lastIndexOf('</script>')),c);
   await completed;
   assert.deepEqual(rendered,{200:7,300:10});
 });
