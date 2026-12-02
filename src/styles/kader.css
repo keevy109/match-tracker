@@ -68,7 +68,6 @@
 .kl-row.kl-selected {
   border-color: var(--accent);
   background: linear-gradient(rgba(255,131,65,0.07), rgba(255,131,65,0.07)), var(--glass);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* Trainer-Rows bleiben flex */
