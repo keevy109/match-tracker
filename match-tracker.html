@@ -422,14 +422,15 @@ try { document.documentElement.dataset.theme = localStorage.getItem('matchtracke
   .spielplan-item.has-result { border-left-color: var(--accent); }
   .spielplan-item.is-loss { border-left-color: var(--red); }
   .spielplan-item.is-draw { border-left-color: var(--own); }
-  .spielplan-item.is-abandoned { border-left-color: var(--muted); }
+  .spielplan-item.is-abandoned, .spielplan-item.is-cancelled { border-left-color: var(--muted); }
+  .spielplan-item.is-cancelled .spielplan-teams { text-decoration: line-through; color: var(--muted); }
   .spielplan-item-top { display: flex; justify-content: space-between; align-items: center; }
   .spielplan-teams { font-size: 14px; font-weight: 600; }
   .spielplan-result { font-family: var(--mono); font-size: 16px; font-weight: 700; }
   .spielplan-result.win { color: var(--accent); }
   .spielplan-result.loss { color: var(--red); }
   .spielplan-result.draw { color: var(--own); }
-  .spielplan-result.abandoned { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .spielplan-result.abandoned, .spielplan-result.cancelled { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
   .spielplan-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
   .spielplan-actions { display: flex; gap: 8px; margin-top: 4px; }
   .btn-start-match {
@@ -2742,7 +2743,7 @@ function recalculatePlayerStats() {
   const records = {...(globalThis.MatchTrackerLiveRecords || {})};
   const participants = {};
   schedule.forEach(m => {
-    if (m.archived) return;
+    if (m.archived || m.cancelled) return;
     if (m.result && !records[m.id]) records[m.id] = {isHomeTeam:m.isHome ?? m.home ?? true, events:m.result.events || []};
     participants[m.id] = {playerIds:m.participantIds || []};
   });
@@ -2902,6 +2903,7 @@ async function startMatchFromSchedule(id) {
   if (!storageReady || matchTransition) return;
   const match = schedule.find(m => m.id === id);
   if (!match) return;
+  if (match.cancelled) { showToast('Dieses Spiel ist abgesetzt und kann nicht gestartet werden.'); return; }
   if (String(activeMatchId) === String(id)) { switchTab('spiel'); return; }
   if (activeMatchId) { showToast('Bitte das laufende Spiel zuerst beenden.'); return; }
   matchTransition = true;
@@ -3006,7 +3008,10 @@ function renderSpielplan() {
     let resultHTML = '';
     let actionsHTML = '';
 
-    if (m.abandoned) {
+    if (m.cancelled) {
+      resultClass = 'is-cancelled';
+      resultHTML = '<span class="spielplan-result cancelled">Abgesetzt</span>';
+    } else if (m.abandoned) {
       resultClass = 'is-abandoned';
       resultHTML = '<span class="spielplan-result abandoned">Abbruch</span>';
       actionsHTML = `<div class="spielplan-actions">
@@ -3030,7 +3035,7 @@ function renderSpielplan() {
         </div>`;
     }
 
-    actionsHTML += `<div class="spielplan-actions"><button class="btn-row-edit" onclick="editParticipants(${m.id})">Einsätze auswählen</button><span>${(m.participantIds || []).length} Spieler</span></div>`;
+    if (!m.cancelled) actionsHTML += `<div class="spielplan-actions"><button class="btn-row-edit" onclick="editParticipants(${m.id})">Einsätze auswählen</button><span>${(m.participantIds || []).length} Spieler</span></div>`;
     const meta = [];
     if (m.type && m.type.trim().toLowerCase() !== 'kreisklasse') meta.push(esc(m.type));
     if (m.date) {

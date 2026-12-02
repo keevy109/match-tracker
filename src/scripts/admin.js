@@ -226,7 +226,7 @@ function renderSpielplan() {
   }
   el.innerHTML = sorted.map(m => {
     const { day, month } = formatDate(m.date);
-    const isPast = !!m.result || m.abandoned === true;
+    const isPast = !!m.result || m.abandoned === true || m.cancelled === true;
     const teamLine = m.home
       ? `SSV Berghausen vs. ${escHtml(m.opponent)}`
       : `${escHtml(m.opponent)} vs. SSV Berghausen`;
@@ -237,7 +237,9 @@ function renderSpielplan() {
     ].filter(Boolean).join(' · ');
 
     let rightCol = '';
-    if (m.abandoned) {
+    if (m.cancelled) {
+      rightCol = '<div class="mc-result cancelled">Abgesetzt</div>';
+    } else if (m.abandoned) {
       rightCol = '<div class="mc-result abandoned">Abbruch</div>';
     } else if (isPast) {
       const [hs, as] = (m.result || '0:0').split(':').map(Number);
@@ -546,6 +548,7 @@ function openMatchForm(id) {
   document.getElementById('fMatchHome').value  = m ? (m.home ? 'home' : 'away') : 'home';
   document.getElementById('fMatchType').value = m?.type === 'Testspiel' ? 'Testspiel' : '';
   document.getElementById('fMatchVenue').value = m ? (m.venue || '') : 'Sportplatz Berghausen';
+  document.getElementById('fMatchCancelled').value = m?.cancelled ? 'yes' : 'no';
 
   document.getElementById('fDeleteBtn').style.display = m ? 'block' : 'none';
   openPanel();
@@ -559,12 +562,15 @@ async function saveMatchForm() {
   const home  = document.getElementById('fMatchHome').value === 'home';
   const venue = document.getElementById('fMatchVenue').value.trim();
   const type = document.getElementById('fMatchType').value;
+  const cancelled = document.getElementById('fMatchCancelled').value === 'yes';
+  const before = editingId ? spielplan.find(x => x.id === editingId) : null;
+  if (cancelled && !before?.cancelled && !confirm('Spiel als „abgesetzt“ markieren? Es bleibt im Spielplan, aber Ergebnis, Tore, Einsätze und Ticker zählen nicht mehr.')) return;
 
   if (editingId) {
     const m = spielplan.find(x => x.id === editingId);
-    if (m) Object.assign(m, { opponent, date, time, home, venue, type });
+    if (m) Object.assign(m, { opponent, date, time, home, venue, type, cancelled });
   } else {
-    spielplan.push({ id: nextId(), opponent, date, time, home, venue, type, result: null, status: 'future' });
+    spielplan.push({ id: nextId(), opponent, date, time, home, venue, type, cancelled, result: null, status: 'future' });
   }
   await saveSpielplan();
   renderSpielplan();
@@ -749,6 +755,13 @@ function buildBasePanel() {
         <select class="form-select" id="fMatchType">
           <option value="">Ohne Kennzeichnung</option>
           <option value="Testspiel">Testspiel</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="fMatchCancelled">
+          <option value="no">Findet statt</option>
+          <option value="yes">Abgesetzt (fällt aus)</option>
         </select>
       </div>
       <div class="form-row">

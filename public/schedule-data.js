@@ -11,7 +11,8 @@
       .map(([key, item]) => {
         const id = item.id ?? key;
         const match = matchRecords[String(id)];
-        const finished = match?.matchFinished === true;
+        const cancelled = item.cancelled === true;
+        const finished = !cancelled && match?.matchFinished === true;
         const abandoned = finished && match?.abandoned === true;
         const result = finished && !abandoned
           ? score({home: match.homeScore, away: match.awayScore})
@@ -24,7 +25,8 @@
           result,
           tickerId: finished ? String(id) : null,
           abandoned,
-          status: abandoned ? 'abandoned' : result ? 'past' : 'future',
+          cancelled,
+          status: cancelled ? 'cancelled' : abandoned ? 'abandoned' : result ? 'past' : 'future',
         };
       });
 
@@ -39,7 +41,7 @@
   function latestTicker(schedule, matches) {
     const records = matches || {};
     const candidates = Object.entries(schedule || {})
-      .filter(([key, item]) => item && item.archived !== true && records[String(item.id ?? key)])
+      .filter(([key, item]) => item && item.archived !== true && item.cancelled !== true && records[String(item.id ?? key)])
       .map(([key, item]) => {
         const id = String(item.id ?? key);
         return {
@@ -64,7 +66,8 @@
         scheduledIds.add(String(key));
         if (item.id != null) scheduledIds.add(String(item.id));
       }
-      if (item?.archived === true) {
+      // Abgesetzte Spiele bleiben im Spielplan, ihre Spieldaten zählen aber nirgends.
+      if (item?.archived === true || item?.cancelled === true) {
         archivedIds.add(String(key));
         if (item.id != null) archivedIds.add(String(item.id));
       }
@@ -100,6 +103,7 @@
         isHome:item.home !== false,
         venue:item.venue || null,
         type:Object.prototype.hasOwnProperty.call(item, 'type') ? (item.type || null) : (old.type || null),
+        cancelled:item.cancelled === true,
         archived:false,
       };
       delete merged.home;
@@ -119,7 +123,11 @@
       const local = previous.find(old => String(old.id) === String(id)) || {};
       const match = matches?.[id];
       const merged = {...local, ...item, id, isHome:typeof item.home === 'boolean' ? item.home : item.isHome !== false};
-      if (match?.matchFinished) {
+      merged.cancelled = item.cancelled === true;
+      if (merged.cancelled) {
+        merged.result = null;
+        merged.abandoned = false;
+      } else if (match?.matchFinished) {
         merged.abandoned = match.abandoned === true;
         merged.result = {home:match.homeScore || 0, away:match.awayScore || 0,
           ourScore:match.isHomeTeam === false ? match.awayScore : match.homeScore,
@@ -131,8 +139,8 @@
   }
 
   function sortReporter(schedule, today, activeId) {
-    const group = item => String(item.id) === String(activeId) && !item.result && !item.abandoned ? 0
-      : item.result || item.abandoned || (item.date && item.date < today) ? 2 : 1;
+    const group = item => String(item.id) === String(activeId) && !item.result && !item.abandoned && !item.cancelled ? 0
+      : item.result || item.abandoned || item.cancelled || (item.date && item.date < today) ? 2 : 1;
     return (schedule || []).filter(item => item && !item.archived).slice().sort((a, b) => {
       const difference = group(a) - group(b);
       if (difference) return difference;
