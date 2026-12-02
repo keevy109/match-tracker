@@ -4155,6 +4155,25 @@ function initTickerMode(matchId) {
     return true;
   }
 
+  // Abgesetzte Spiele haben keinen Ticker. Der Spielplan wird deshalb vor den
+  // Spieldaten gelesen, damit alte Daten nicht kurz aufblitzen.
+  let cancelled = null;
+  firebase.database().ref('app/schedule').on('value', snapshot => {
+    const now = MatchTrackerSchedule.isCancelled(snapshot.val(), matchId);
+    if (cancelled === null) {
+      cancelled = now;
+      if (now) {
+        document.getElementById('tickerUpdated').textContent = 'Spiel abgesetzt';
+        loading.stop('Dieses Spiel wurde abgesetzt.');
+      } else {
+        subscribeMatch();
+      }
+    } else if (now !== cancelled) {
+      location.reload();
+    }
+  }, () => loading.fail());
+
+  function subscribeMatch() {
   firebase.database().ref('matches/' + matchId).on('value', snapshot => {
     const data = snapshot.val();
     if (!data) {
@@ -4185,6 +4204,7 @@ function initTickerMode(matchId) {
     lastScore = { h: data.homeScore, a: data.awayScore };
     photosLoaded.then(changed => { if (changed && tickerData === data) updateTickerUI(data, lastScore); });
   });
+  }
 }
 
 function createTickerEventDetector() {

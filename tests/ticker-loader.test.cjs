@@ -17,3 +17,10 @@ test('loader exposes retry on timeout instead of silently revealing incomplete d
  vm.runInContext(fs.readFileSync('public/ticker-loader.js','utf8'),c);c.MatchTrackerLoader.start(['match']);timers[0]();
  assert.equal(fields.button.hidden,false);assert.match(fields.span.textContent,/Verbindung/);
 });
+test('stop shows a final message without retry and ignores the later timeout',()=>{
+ const fields={span:{},button:{hidden:true},svg:{style:{}}},timers=[];
+ const c=vm.createContext({setTimeout:fn=>timers.push(fn),clearTimeout(){},location:{reload(){}},document:{createElement:()=>({setAttribute(){},querySelector:s=>fields[s]}),body:{appendChild(){},classList:{add(){}}}}});
+ vm.runInContext(fs.readFileSync('public/ticker-loader.js','utf8'),c);const loading=c.MatchTrackerLoader.start(['match']);
+ assert.equal(loading.stop('Dieses Spiel wurde abgesetzt.'),true);timers[0]();
+ assert.equal(fields.span.textContent,'Dieses Spiel wurde abgesetzt.');assert.equal(fields.button.hidden,true);
+});

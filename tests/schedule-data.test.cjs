@@ -137,3 +137,11 @@ test('the admin can set and clear the cancelled flag', () => {
   const cleared = mergeAdminSchedule(set, [{id: 1, opponent: 'A', home: true}]);
   assert.equal(cleared['1'].cancelled, false);
 });
+
+test('isCancelled finds a cancelled fixture by id or key', () => {
+  const schedule = {a: {id: 7, cancelled: true}, 8: {opponent: 'B', cancelled: true}, 9: {id: 9}};
+  assert.equal(context.MatchTrackerSchedule.isCancelled(schedule, '7'), true);
+  assert.equal(context.MatchTrackerSchedule.isCancelled(schedule, 8), true);
+  assert.equal(context.MatchTrackerSchedule.isCancelled(schedule, 9), false);
+  assert.equal(context.MatchTrackerSchedule.isCancelled(null, 9), false);
+});
