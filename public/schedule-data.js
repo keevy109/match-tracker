@@ -151,5 +151,10 @@
 
   }
 
-  root.MatchTrackerSchedule = {normalize, latestTicker, visibleMatches, mergeAdminSchedule, reporterSchedule, sortReporter};
+  function isCancelled(schedule, id) {
+    return Object.entries(schedule || {}).some(([key, item]) =>
+      item && item.cancelled === true && String(item.id ?? key) === String(id));
+  }
+
+  root.MatchTrackerSchedule = {isCancelled, normalize, latestTicker, visibleMatches, mergeAdminSchedule, reporterSchedule, sortReporter};
 })(globalThis);

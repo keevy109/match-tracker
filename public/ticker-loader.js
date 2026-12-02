@@ -27,6 +27,16 @@
       overlay.querySelector('span').textContent = message;
       overlay.querySelector('button').hidden = false;
     }
+    // Endgültiger Zustand (z. B. abgesetztes Spiel): Meldung bleibt, kein Neuladen.
+    // Liefert false, wenn der Ticker schon sichtbar war.
+    function stop(message) {
+      if (finished) return false;
+      finished = true; clearTimeout(timeout);
+      overlay.querySelector('span').textContent = message;
+      overlay.querySelector('svg').style.display = 'none';
+      overlay.querySelector('button').hidden = true;
+      return true;
+    }
     async function ready(key) {
       pending.delete(key);
       if (pending.size || finished || revealing) return;
@@ -42,7 +52,7 @@
       document.body.classList.add('ticker-loaded');
       overlay.remove();
     }
-    return {ready, fail};
+    return {ready, fail, stop};
   }
   root.MatchTrackerLoader = {start};
 })(globalThis);
