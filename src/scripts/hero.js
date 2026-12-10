@@ -7,7 +7,7 @@ function shareOf(stat, totals) {
   const goals = [totals.scored + totals.conceded, 'aller Tore'];
   const played = [totals.played, 'der gespielten Spiele'];
   const [base, text] = {played:scheduled, cancelled:scheduled, scored:goals, conceded:goals}[stat] || played;
-  return base ? {percent:Math.round(totals[stat] / base * 100), text} : null;
+  return base ? {base, percent:Math.round(totals[stat] / base * 100), text} : null;
 }
 
 export async function init() {
@@ -18,11 +18,11 @@ export async function init() {
       el.textContent = value;
       const share = shareOf(el.dataset.matchStat, totals);
       if (share) {
-        const percent = document.createElement('span');
-        percent.className = 'hero-stat-percent';
-        percent.textContent = ` ${share.percent} %`;
-        percent.title = `${share.percent} % ${share.text}`;
-        el.append(percent);
+        const shareEl = document.createElement('span');
+        shareEl.className = 'hero-stat-share';
+        shareEl.textContent = `/${share.base} (${share.percent} %)`;
+        shareEl.title = `${share.percent} % ${share.text}`;
+        el.append(shareEl);
       }
       // Beschriftung folgt der Zahl: „1 Spiel verloren“, „2 Spiele verloren“.
       const label = el.parentElement.querySelector('.hero-stat-label');
