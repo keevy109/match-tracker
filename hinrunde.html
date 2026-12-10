@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="./favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#120e0d">
+<meta name="robots" content="noindex">
+<meta name="description" content="Rückblick der E-Jugend des SSV Berghausen auf die Hinrunde 2026/27: Spiele, Tore und das ganze Team.">
+<title>Hinrunde 2026/27 – SSV Berghausen E-Jugend</title>
+<link rel="stylesheet" href="/src/styles/hinrunde.css">
+<link rel="stylesheet" href="/src/styles/hinrunde-album.css">
+</head>
+<body data-until="2026-12-31">
+<!-- Bühne: steht fest hinter der Seite, das Trikot dreht sich mit dem Scrollen. -->
+<div class="stage" data-trikot-stage data-name="SSV Berghausen" data-number="26" aria-hidden="true">
+  <canvas data-layer="cloth"></canvas>
+  <canvas data-layer="lettering-top"></canvas>
+  <canvas data-layer="lettering-bottom"></canvas>
+  <div class="digits" data-layer="digits"><span></span><span></span></div>
+  <canvas data-layer="jersey"></canvas>
+</div>
+
+<header class="bar">
+  <a href="#top">SSV Berghausen</a>
+  <nav aria-label="Abschnitte"><a href="#top">Start</a><a href="#spiele">Spiele</a><a href="#kader">Kader</a><a href="#album">Album</a><a href="#bilder">Bilder</a></nav>
+</header>
+
+<!-- Bedienung ohne Scrollen: Klick fährt zum nächsten Punkt, gedrückt halten lässt die Seite laufen.
+     Dazwischen: automatischer Durchlauf, bis man selbst eingreift. -->
+<nav class="steps" aria-label="Vor und zurück" hidden>
+  <button type="button" value="-1" aria-label="Zurück"><svg viewBox="0 0 48 62" aria-hidden="true"><path d="M5 5l19 19 19-19"/><path d="M5 21l19 19 19-19"/><path d="M5 37l19 19 19-19"/></svg></button>
+  <button type="button" class="play" aria-label="Automatisch abspielen"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path class="is-play" d="M19 14.5v19L34.5 24z"/><path class="is-pause" d="M17 15h5v18h-5zM26 15h5v18h-5z"/></svg></button>
+  <button type="button" value="1" aria-label="Weiter"><svg viewBox="0 0 48 62" aria-hidden="true"><path d="M5 5l19 19 19-19"/><path d="M5 21l19 19 19-19"/><path d="M5 37l19 19 19-19"/></svg></button>
+</nav>
+
+<!-- Alle Haltepunkte (data-stop) liegen übereinander in einer festen Ansicht; das Scrollen blendet um.
+     data-digits: große Zahl hinter dem Trikot · data-turns: halbe Umdrehungen bis hierher (sonst 1)
+     data-count-from: Startwert beim Hochzählen (sonst 0) · data-pose: Größe und Lage des Trikots (hero, beat, player; away: nach oben aus dem Bild). -->
+<main data-track>
+  <div class="view">
+    <section aria-label="Zahlen der Hinrunde">
+      <div class="caption" id="top" data-stop data-pose="hero">
+        <h1 class="visually-hidden">SSV Berghausen: Hinrunde 2026/27</h1>
+        <p class="hint"><svg viewBox="0 0 44 22" aria-hidden="true"><path d="M2 2l20 18L42 2"/></svg>Scroll</p>
+      </div>
+      <div class="caption" data-stop data-digits="26" data-count-from="26"><h2>Hinrunde 2026/27</h2><p>Unsere E-Jugend von September bis Dezember</p></div>
+      <div class="caption" data-stop data-digits="11" data-value="games">
+        <h2><span class="visually-hidden" data-number-text>11</span> Spiele</h2><p data-text="games">1&nbsp;Spiel&nbsp;abgebrochen, 1&nbsp;Spiel&nbsp;abgesetzt</p>
+      </div>
+      <div class="caption is-pair" data-stop data-turns="2" data-digits="6:3" data-value="record">
+        <h2><span class="visually-hidden" data-text="wins">6</span> Siege</h2><h2><span class="visually-hidden" data-text="losses">3</span> Niederlagen</h2>
+      </div>
+      <div class="caption" data-stop data-digits="74" data-value="scored">
+        <h2><span class="visually-hidden" data-number-text>74</span> Tore</h2><p data-text="scored">Im Schnitt 7,4 Tore pro Spiel</p>
+      </div>
+      <div class="caption" data-stop data-digits="39" data-value="conceded">
+        <h2><span class="visually-hidden" data-number-text>39</span> Gegentore</h2><p data-text="conceded">Im Schnitt 3,9 Gegentore pro Spiel</p>
+      </div>
+      <div class="caption" data-stop data-turns="2" data-digits="20:0" data-value="bestWin">
+        <h2>Höchster Sieg</h2><p><strong data-number-text>20:0</strong> <span data-text="bestWin">gegen HSV Langenfeld am 7. Oktober</span></p>
+      </div>
+      <div class="caption" data-stop data-turns="2" data-digits="2:6" data-value="worstLoss">
+        <h2>Höchste Niederlage</h2><p><strong data-number-text>2:6</strong> <span data-text="worstLoss">gegen DV Solingen am 5. Dezember</span></p>
+      </div>
+      <div class="caption" data-stop data-digits="21" data-value="trainings">
+        <h2><span class="visually-hidden" data-number-text>21</span> Trainings&shy;einheiten</h2><p data-text="trainings">Im Schnitt waren 14 Spieler beim Training</p>
+      </div>
+    </section>
+
+    <section id="spiele" aria-labelledby="games-title">
+      <h2 class="visually-hidden" id="games-title">Alle Spiele</h2>
+      <div data-games></div>
+    </section>
+
+    <section id="kader" aria-labelledby="team-title">
+      <h2 class="visually-hidden" id="team-title">Unser Kader</h2>
+      <div data-team></div>
+    </section>
+
+    <!-- Album und Impressionen: data-hold setzt das jeweilige Skript, weil es von der Anzahl der Bilder abhängt. -->
+    <div class="table" data-group>
+    <section class="caption album-stop" id="album" data-stop data-arrive="-.02" data-still data-stay="1" data-span=".2" data-pose="away" data-print-name="SSV Berghausen" data-print-number="27" aria-label="Sammelalbum">
+      <h2 class="visually-hidden">We are Berghausen: Sammelalbum mit Stickern aller Kinder und Trainer</h2>
+      <div class="album" aria-hidden="true"></div>
+    </section>
+
+    <section class="caption gallery" id="bilder" data-stop data-still data-arrive=".4" data-pose="away" data-print-name="SSV Berghausen" data-print-number="27" aria-labelledby="gallery-title">
+      <h2 class="visually-hidden" id="gallery-title">Impressionen</h2>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/aufwaermen.webp" width="1400" height="788" alt="Aufwärmen mit Ball auf dem Kunstrasen"></figure>
+      <figure class="print" style="--ratio:1400/804"><img data-photo="uploads/hinrunde/tv-studio.webp" width="1400" height="804" alt="Fernsehstudio mit SSV-Schals und den Wappen von SSV Berghausen und HSV Langenfeld"><figcaption>Fotomontage</figcaption></figure>
+      <figure class="print" style="--ratio:1200/800"><img data-photo="uploads/hinrunde/einschwoeren.webp" width="1200" height="800" alt="Die Mannschaft schwört sich Arm in Arm im Kreis ein"></figure>
+      <figure class="print" style="--ratio:1400/700"><img data-photo="uploads/hinrunde/halle-liegestuetze.webp" width="1400" height="700" alt="Die Mannschaft macht Liegestütze im Kreis"></figure>
+      <figure class="print" style="--ratio:1300/732"><img data-photo="uploads/hinrunde/saisonauftakt.webp" width="1300" height="732" alt="Kinder und Eltern stehen zum Auftakt auf dem Kunstrasen zusammen"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/begruessung.webp" width="1400" height="788" alt="Begrüßung beider Mannschaften am Mittelkreis"></figure>
+      <figure class="print" style="--ratio:1400/934"><img data-photo="uploads/hinrunde/halle-lachen.webp" width="1400" height="934" alt="Zwei Kinder laufen lachend dem Ball hinterher"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/pressekonferenz.webp" width="1400" height="788" alt="Die drei Trainer bei einer Pressekonferenz vor SSV-Wappen"><figcaption>Fotomontage</figcaption></figure>
+      <figure class="print" style="--ratio:1200/800"><img data-photo="uploads/hinrunde/jubellauf-waldplatz.webp" width="1200" height="800" alt="Jubellauf über den Platz"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/halle-ansprache.webp" width="1400" height="788" alt="Die Kinder stehen mit Ball am Fuß um einen Trainer"></figure>
+      <figure class="print" style="--ratio:1024/576"><video data-photo="uploads/hinrunde/jubel-video.mp4" data-poster="uploads/hinrunde/jubel-video.webp" width="1024" height="576" muted loop playsinline preload="none" aria-label="Video: Jubellauf der Mannschaft über den Platz"></video></figure>
+      <figure class="print" style="--ratio:1400/1050"><img data-photo="uploads/hinrunde/stadion-tribuene.webp" width="1400" height="1050" alt="Auf der Tribüne im Leverkusener Stadion"></figure>
+      <figure class="print" style="--ratio:1100/1192"><img data-photo="uploads/hinrunde/halle-nummer-7.webp" width="1100" height="1192" alt="Ein Kind mit der Rückennummer 7 schaut auf das Tor in der Halle"></figure>
+      <figure class="print" style="--ratio:1200/800"><img data-photo="uploads/hinrunde/hand-in-hand.webp" width="1200" height="800" alt="Die Mannschaft steht Hand in Hand nebeneinander"></figure>
+      <figure class="print" style="--ratio:1400/934"><img data-photo="uploads/hinrunde/halle-abwehr.webp" width="1400" height="934" alt="Trainingsspiel vor dem Tor in der Halle"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/reihe.webp" width="1400" height="788" alt="Die Mannschaft stellt sich lachend an der Mittellinie auf"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/tv-experten.webp" width="1400" height="788" alt="Die drei Trainer als Fernsehexperten am Spielfeldrand"><figcaption>Fotomontage</figcaption></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/trainingsabend.webp" width="1400" height="788" alt="Mannschaft und Trainer in schwarzen Trainingsjacken unter Flutlicht"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/halle-torschuss.webp" width="1400" height="788" alt="Ein Trainer erklärt die Übung vor dem Tor"></figure>
+      <figure class="print" style="--ratio:1024/576"><video data-photo="uploads/hinrunde/mittelkreis.mp4" data-poster="uploads/hinrunde/mittelkreis.webp" width="1024" height="576" muted loop playsinline preload="none" aria-label="Video: Beide Mannschaften feuern sich am Mittelkreis an"></video></figure>
+      <figure class="print" style="--ratio:1400/934"><img data-photo="uploads/hinrunde/halle-nummer-4.webp" width="1400" height="934" alt="Training in der Halle, vorn ein Kind mit der Rückennummer 4"></figure>
+      <figure class="print" style="--ratio:1084/1300"><img data-photo="uploads/hinrunde/seitenlinie.webp" width="1084" height="1300" alt="Die Mannschaft steht Arm in Arm in einer Reihe"></figure>
+      <figure class="print" style="--ratio:1400/875"><img data-photo="uploads/hinrunde/halle-pass.webp" width="1400" height="875" alt="Zwei Kinder im Trainingsspiel, eines führt den Ball"></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-1.webp" width="1400" height="788" alt="Die Kinder laufen unter Flutlicht Hand in Hand auf die Kamera zu"></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-2.webp" width="1400" height="788" alt=""></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-3.webp" width="1400" height="788" alt=""></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-4.webp" width="1400" height="788" alt=""></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-5.webp" width="1400" height="788" alt=""></figure>
+      <figure class="print" data-quick style="--ratio:1400/788"><img data-photo="uploads/hinrunde/flutlicht-6.webp" width="1400" height="788" alt=""></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/halle-grau.webp" width="1400" height="788" alt="Torschusstraining in grauen Trikots, vorn ein Kind mit der Rückennummer 16"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/kappe.webp" width="1400" height="788" alt="Mann mit orangefarbener Kappe, darauf das SSV-Wappen"><figcaption>Fotomontage</figcaption></figure>
+      <figure class="print" style="--ratio:1200/800"><img data-photo="uploads/hinrunde/kreis.webp" width="1200" height="800" alt="Beide Mannschaften bilden vor dem Spiel einen Kreis"></figure>
+      <figure class="print" style="--ratio:1300/732"><img data-photo="uploads/hinrunde/halle-huetchen.webp" width="1300" height="732" alt="Die Kinder warten in der Halle zwischen Hütchen auf die nächste Übung"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/stadion.webp" width="1400" height="788" alt="Blick ins Leverkusener Stadion beim Stand von 4:0 gegen Paderborn"></figure>
+      <figure class="print" style="--ratio:1200/1029"><img data-photo="uploads/hinrunde/halle-nummer-13.webp" width="1200" height="1029" alt="Ein Kind mit der Rückennummer 13 läuft dem Spiel hinterher"></figure>
+      <figure class="print" style="--ratio:1400/1120"><img data-photo="uploads/hinrunde/pokal.webp" width="1400" height="1120" alt="Mannschaft und Trainer mit Medaillen und Pokal vor dem Tor"></figure>
+      <figure class="print" style="--ratio:1120/630"><img data-photo="uploads/hinrunde/halle-anlauf.webp" width="1120" height="630" alt="Kinder und Ball am Mittelkreis der Halle, kurz vor dem Schuss"></figure>
+      <figure class="print" style="--ratio:848/478"><video data-photo="uploads/hinrunde/flutlicht-video.mp4" data-poster="uploads/hinrunde/flutlicht-video.webp" width="848" height="478" muted loop playsinline preload="none" aria-label="Video: Die Kinder laufen unter Flutlicht jubelnd auf die Kamera zu"></video></figure>
+      <figure class="print" style="--ratio:1200/675"><img data-photo="uploads/hinrunde/ehrenrunde.webp" width="1200" height="675" alt="Die Mannschaft läuft gemeinsam eine Ehrenrunde"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/halle-mannschaft.webp" width="1400" height="788" alt="Mannschaftsfoto in der Halle in orangen und grauen Trikots"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/jubellauf.webp" width="1400" height="788" alt="Die Kinder rennen jubelnd über den Platz"></figure>
+      <figure class="print" style="--ratio:1400/788"><img data-photo="uploads/hinrunde/mannschaftsfoto.webp" width="1400" height="788" alt="Mannschaftsfoto mit den drei Trainern vor dem Tor"></figure>
+    </section>
+    </div>
+
+    <section class="caption" data-stop data-turns="2" data-digits="27" data-count-from="26" data-print-name="SSV Berghausen" data-print-number="27" aria-label="Ausblick">
+      <h2>Rückrunde 2027</h2>
+      <div class="closing">
+        <p>Danke an alle Spieler, die immer alles geben und an die Eltern, die jede Woche angefeuert haben.</p>
+        <a class="button" href="index.html">Zur Webseite</a>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="/src/scripts/hinrunde.js"></script>
+</body>
+</html>
