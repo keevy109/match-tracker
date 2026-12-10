@@ -10,6 +10,7 @@
 }
 @supports (height: 100lvh) { :root { --screen: 100lvh; } }
 * { box-sizing: border-box; }
+html { scrollbar-width: thin; scrollbar-color: #fff5 transparent; background: var(--ink); }
 body { margin: 0; background: var(--ink); color: var(--paper); font: 400 17px/1.5 var(--sans); }
 h1, h2, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
@@ -84,7 +85,8 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 /* ── Haltepunkte ── */
 /* Die Höhe der Strecke setzt das Skript, sobald alle Haltepunkte feststehen. */
 main { position: relative; min-height: var(--screen); }
-.view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+/* Oben und unten am sichtbaren Bereich verankert statt mit fester Höhe: folgt auf dem Handy den ein- und ausklappenden Browserleisten. */
+.view { position: fixed; inset: 0; overflow-x: clip; }
 .caption {
   position: absolute; inset: 0; padding: 24px var(--edge) clamp(24px, 5vh, 56px);
   display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
