@@ -94,5 +94,7 @@ export function createLettering(canvas, {word, gap = .3, salt = 0, box}) {
       drawn[i] = end;
     });
   };
-  return {draw, duration};
+  // Nicht mehr zu sehen: Speicher freigeben. Beim nächsten draw() entsteht die Schrift in einem Zug neu.
+  const release = () => { if (key) { key = ''; canvas.width = canvas.height = 1; } };
+  return {draw, release, duration};
 }

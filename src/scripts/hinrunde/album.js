@@ -33,6 +33,7 @@ export function buildAlbum(section, {players, coaches, photoOf, base, escape}) {
     <div class="leaf"><div class="board"></div>${block}<div class="page cover">${crest}<p class="cover-title">Sammelalbum</p>${gloss}</div>${page(1, slogan + kids.slice(0, PAGE_1).join(''))}</div></div>`;
 
   const album = section.querySelector('.album'), book = album.querySelector('.book'), [second, first] = album.querySelectorAll('.leaf'), last = album.querySelector('.page-4');
+  const pages = Object.fromEntries(['cover', 'page-1', 'page-2', 'page-3', 'page-4'].map(name => [name, album.querySelector(`.${name}`)]));
   const stickersOf = number => [...album.querySelectorAll(`.page-${number} .sticker`)];
   // Ablauf in Bildschirmhöhen: aufklappen, Seite 1 und 2 füllen, umblättern, Seite 3 und 4 füllen.
   const stickers = [], turns = [], pans = [], marks = [0];
@@ -133,6 +134,11 @@ export function buildAlbum(section, {players, coaches, photoOf, base, escape}) {
     // Seite 4 sinkt wieder ab, bevor das Buch zuklappt.
     const raised = 5 * ease(part(pans[3])) * (1 - part({start:closing.start - .35, time:.3}));
     last.style.transform = `translateZ(calc(var(--thick) + ${raised.toFixed(2)}px))`;
+    // Zugeklappte und verdeckte Seiten ganz weglassen: Jede Seite ist eine eigene große Grafikebene.
+    const open = opened(now, 0), over = opened(now, 1);
+    Object.entries({
+      cover:open < .7, 'page-1':open > .3 && over < 1, 'page-2':open > 0 && over < .7, 'page-3':over > .3, 'page-4':over > 0,
+    }).forEach(([name, visible]) => { pages[name].style.display = visible ? '' : 'none'; });
     // Das umschlagende Blatt wirft Schatten: erst auf die rechte, dann auf die linke Seite.
     const flip = opened(now, 1), cast = Math.sin(flip * Math.PI) * .8;
     book.style.setProperty('--cast-right', (flip < .5 ? cast : cast * .3).toFixed(3));

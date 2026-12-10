@@ -175,6 +175,7 @@ export async function init(stage, track) {
     const moving = opacity < 1 && !solid && !reduced.matches;
     if (stop.pose === 'player') stop.element.style.setProperty('--slide', reduced.matches ? 0 : offset.toFixed(4));
     else stop.element.style.transform = moving ? `translateY(${(-offset * 14).toFixed(2)}vh)` : 'none';
+    stop.element.classList.toggle('is-near', opacity > 0);
     stop.element.classList.toggle('is-active', opacity > .5);
     if (stop.pose === 'away') stop.element.dispatchEvent(new CustomEvent('stage-opacity', {detail:{opacity, offset}}));
   }
@@ -190,6 +191,7 @@ export async function init(stage, track) {
 
     const fade = 1 - smooth(at, .1, .42);
     if (fade > 0) { ssv.draw(still ? 99 : time - begun - .3); berghausen.draw(still ? 99 : time - begun - 1); }
+    else { ssv.release(); berghausen.release(); }
     top.style.opacity = bottom.style.opacity = fade;
     top.style.transform = `translateY(${-Math.min(at, 1) * 24}%)`;
     bottom.style.transform = `translateY(${-Math.min(at, 1) * 12}%)`;

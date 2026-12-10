@@ -90,8 +90,12 @@ main { position: relative; min-height: var(--screen); }
 .caption {
   position: absolute; inset: 0; padding: 24px var(--edge) clamp(24px, 5vh, 56px);
   display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
-  opacity: 0; pointer-events: none; will-change: opacity, transform;
+  opacity: 0; pointer-events: none;
 }
+/* Nur was zu sehen ist, bekommt eine eigene Grafikebene. Fast 50 bildschirmgroße Ebenen brachten Safari auf dem iPhone zum Absturz.
+   Der Rest schrumpft auf einen Punkt und bleibt so für Tastatur und Vorlesehilfen erreichbar. */
+.caption.is-near { will-change: opacity, transform; }
+.caption:not(.is-near, .album-stop, .gallery) { inset: 0 auto auto 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .caption.is-active { pointer-events: auto; }
 .caption h2 { max-width: 5.2em; }
 .caption p { max-width: 18em; font-size: clamp(18px, 1.7vw, 24px); line-height: 1.35; text-align: right; text-wrap: balance; }

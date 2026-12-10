@@ -4,7 +4,9 @@
 
 /* ── Sammelalbum ───────────────────────────────────────────────── */
 /* 1em = 1/40 der Seitenbreite: Alles im Album wächst und schrumpft mit. */
-.album-stop { overflow: hidden; transition: opacity .18s; --page: min(39vw, calc((100vh - 96px) / 1.4)); perspective: calc(var(--page) * 3); align-items: center; justify-content: center; padding: 58px 0 22px; }
+/* Unsichtbar heißt hier wirklich weg: Buch und Fotos belegen sonst auch dann Grafikspeicher, wenn man ganz woanders ist. */
+.album-stop:not(.is-near), .gallery:not(.is-near) { visibility: hidden; }
+.album-stop { overflow: hidden; transition: opacity .18s, visibility .18s; --page: min(39vw, calc((100vh - 96px) / 1.4)); perspective: calc(var(--page) * 3); align-items: center; justify-content: center; padding: 58px 0 22px; }
 .album-stop.is-active { transition: none; }
 .album { --thick: 2.7em; position: relative; flex: none; width: calc(var(--page) * 2); height: calc(var(--page) * 1.32); font-size: calc(var(--page) / 40); transform-style: preserve-3d; }
 .leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: left center; }
