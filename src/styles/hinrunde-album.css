@@ -1,5 +1,6 @@
-/* Album und Impressionen liegen auf demselben Tisch und werden gemeinsam ausgeblendet. */
-.table { position: absolute; inset: 0; pointer-events: none; }
+/* Album und Impressionen liegen auf demselben Tisch und werden gemeinsam ausgeblendet.
+   Der Tisch ist immer so hoch wie der Bildschirm ohne Browserleisten: So bleibt beim Einklappen kein Streifen frei und nichts springt. */
+.table { position: absolute; inset: 0 0 auto; height: var(--screen); pointer-events: none; }
 
 /* ── Sammelalbum ───────────────────────────────────────────────── */
 /* 1em = 1/40 der Seitenbreite: Alles im Album wächst und schrumpft mit. */
@@ -86,7 +87,8 @@
 
 /* ── Impressionen ──────────────────────────────────────────────── */
 .gallery { align-items: center; justify-content: center; padding: 0; }
-.print { position: absolute; inset: 0; margin: auto; width: min(86vw, 1180px, 72vh * var(--ratio)); aspect-ratio: var(--ratio); box-sizing: content-box; height: auto; max-height: max-content; border: clamp(6px, .9vw, 12px) solid #fff; background: #ddd5cc; box-shadow: 0 10px 34px #0009; visibility: hidden; }
+/* Die Höhe ist ausgerechnet statt per aspect-ratio: Safari stauchte die Fotos sonst zu schmalen Streifen. */
+.print { --width: min(86vw, 1180px, 72vh * var(--ratio)); position: absolute; inset: 0; margin: auto; width: var(--width); height: calc(var(--width) / (var(--ratio))); box-sizing: content-box; border: clamp(6px, .9vw, 12px) solid #fff; background: #ddd5cc; box-shadow: 0 10px 34px #0009; visibility: hidden; }
 .print img, .print video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .print figcaption { position: absolute; left: 0; bottom: 0; padding: 4px 10px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.4; }
 
