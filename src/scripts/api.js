@@ -55,7 +55,7 @@ async function loadMatchSummaries(schedule) {
 // Für Tore pro Spieler werden die Events gebraucht; sie werden ohne Fotos lokal
 // gemerkt und nur neu geladen, wenn sich das Spiel seitdem geändert hat.
 async function loadGoalEvents(id, updatedAt) {
-  const key = `ssv_match_events_${id}`;
+  const key = `ssv_match_goals_${id}`;
   if (updatedAt != null) {
     try {
       const cached = JSON.parse(localStorage.getItem(key) || 'null');
@@ -64,18 +64,24 @@ async function loadGoalEvents(id, updatedAt) {
   }
   const raw = await remote(`matches/${id}/events`, {timeoutMs:60000});
   const events = Object.values(raw || {}).filter(Boolean)
-    .map(({id, typ, team, scorerId, isOwnGoal}) => ({id, typ, team, scorerId, isOwnGoal}));
+    .map(({id, typ, team, scorerId, isOwnGoal, minute, scorer, snapshot}) => ({id, typ, team, scorerId, isOwnGoal, minute, scorer, snapshot}));
   if (updatedAt != null) {
     try { localStorage.setItem(key, JSON.stringify({updatedAt, events})); } catch {}
   }
   return events;
 }
 
-async function loadKaderStats() {
-  const [roster, schedule, participants, training] = await Promise.all([
+// Mit Stichtag (until, JJJJ-MM-TT) zählen nur Spiele und Trainings bis dahin.
+const upTo = (entries, until, dateOf) => Object.fromEntries(Object.entries(entries || {}).filter(([key, item]) => item && dateOf(key, item) <= until));
+async function loadKaderStats(until) {
+  let [roster, schedule, participants, training] = await Promise.all([
     remote('app/squad'), remote('app/schedule'), remote('matchParticipants'), remote('trainingSessions'),
   ]);
   if (!roster) return null;
+  if (until) {
+    schedule = upTo(schedule, until, (key, item) => item.date || '9999');
+    training = upTo(training, until, (key, item) => item.date || key);
+  }
   const summaries = await loadMatchSummaries(schedule);
   const matches = Object.fromEntries(await Promise.all(Object.entries(summaries).map(async ([id, match]) => {
     const [events, participantIds] = await Promise.all([
@@ -178,6 +184,34 @@ export async function loadSeasonStats() {
   totals.cancelled = Object.values(schedule || {})
     .filter(item => item && item.archived !== true && item.cancelled === true).length;
   return totals;
+}
+
+// Rückblick auf einen Saisonabschnitt: alles, was bis zum Stichtag gespielt und trainiert wurde.
+export async function loadSeasonReview(until) {
+  const [allFixtures, training, squad, teams] = await Promise.all([
+    remote('app/schedule'), remote('trainingSessions'), loadKaderStats(until),
+    remote('app/teams', {timeoutMs:30000}).catch(() => null),
+  ]);
+  const schedule = upTo(allFixtures, until, (key, item) => item.date || '9999');
+  const summaries = await loadMatchSummaries(schedule);
+  const matches = globalThis.MatchTrackerSchedule.normalize(schedule, summaries, until)
+    .sort((a, b) => `${a.date}T${a.time || ''}`.localeCompare(`${b.date}T${b.time || ''}`))
+    .map(item => {
+      const club = globalThis.MatchTrackerTeams.find(teams, item.opponent);
+      return {...item, opponent:club?.name || item.opponent, badge:club?.badge || ''};
+    });
+  // Tore in gespielter Reihenfolge; der Zwischenstand sagt sie verlässlicher als die Eingabezeit.
+  const total = event => String(event.snapshot).split(':').reduce((sum, value) => sum + Number(value), 0);
+  await Promise.all(matches.filter(match => match.result).map(async match => {
+    const events = await loadGoalEvents(match.id, summaries[match.id]?.updatedAt);
+    match.goals = events.filter(event => (event.typ || 'tor') === 'tor' && /^\d+:\d+$/.test(event.snapshot || '')).sort((a, b) => total(a) - total(b));
+  }));
+  const sessions = Object.values(upTo(training, until, (key, item) => item.date || key)).filter(session => !session.cancelled);
+  const attended = sessions.reduce((sum, session) => sum + Object.keys(session.playerIds || {}).length, 0);
+  return {
+    totals:globalThis.MatchTrackerStats.summarizeMatches(summaries), matches, squad:squad || [],
+    trainings:sessions.length, trainingAverage:sessions.length ? Math.round(attended / sessions.length) : 0,
+  };
 }
 
 export async function loadLatestTicker() {
