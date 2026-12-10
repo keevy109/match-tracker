@@ -27,9 +27,11 @@ function fit(canvas, density) {
 // ── Aufdrucke ────────────────────────────────────────────────────
 // Ausschnitt der Textur in Trikot-Einheiten: x -0.7…0.7, y -1…0.9.
 const PRINT = {width:1024, height:1390, scale:1024 / 1.4};
+// Eine Leinwand für alle Aufdrucke: Safari gibt alte Leinwände erst spät frei, und es wird bei jedem Kind neu gedruckt.
+let sharedPrint;
 function printCanvas(draw) {
-  const canvas = document.createElement('canvas');
-  canvas.width = PRINT.width; canvas.height = PRINT.height;
+  const canvas = sharedPrint ??= document.createElement('canvas');
+  canvas.width = PRINT.width; canvas.height = PRINT.height;   // leert sie auch
   const ctx = canvas.getContext('2d');
   ctx.translate(PRINT.width / 2, 0.9 * PRINT.scale);
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -169,7 +171,8 @@ export function createJersey(canvas, {name, number, crest, mesh}) {
   });
 
   const anisotropic = gl.getExtension('EXT_texture_filter_anisotropic');
-  [printCanvas((ctx, s) => drawFront(ctx, s, crest)), printCanvas((ctx, s) => drawBack(ctx, s, name, number))].forEach((source, unit) => {
+  [(ctx, s) => drawFront(ctx, s, crest), (ctx, s) => drawBack(ctx, s, name, number)].forEach((draw, unit) => {
+    const source = printCanvas(draw);
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -197,6 +200,8 @@ export function createJersey(canvas, {name, number, crest, mesh}) {
 
   // height: Lage der Trikotmitte über der Bildmitte, in Bildschirmhöhen.
   return ({turn, time, alpha = 1, unit, height = 0, swing = 0, kit = [0, 0, 0], print = {name, number}}) => {
+    // Ganz aus dem Bild (Album, Impressionen): Die geglättete Zeichenfläche ist der größte Speicherposten der Seite.
+    if (Math.abs(height) - unit * 1.15 > .5) { if (canvas.width > 1) canvas.width = canvas.height = 1; return; }
     fit(canvas, Math.min(devicePixelRatio || 1, 2));
     printBack(print);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -292,8 +297,9 @@ function crestCanvas() {
 }
 
 // Vereinswappen mittig in ein Quadrat, mit Rand, damit am Texturrand nichts verschmiert.
+let sharedBadge;
 function badgeCanvas(image) {
-  const canvas = document.createElement('canvas'), size = canvas.width = canvas.height = 512;
+  const canvas = sharedBadge ??= document.createElement('canvas'), size = canvas.width = canvas.height = 512;
   const scale = size * .94 / Math.max(image.naturalWidth, image.naturalHeight);
   const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
   const ctx = canvas.getContext('2d');
@@ -326,7 +332,7 @@ export function createCloth(canvas) {
   texture(crestCanvas());
   gl.uniform1i(uniforms.uHome, 1);
   gl.uniform1i(uniforms.uAway, 2);
-  const badgeTextures = new Map();
+  const badgeTextures = new Map(), MAX_BADGES = 6;   // mehr bleiben nicht im Grafikspeicher
   let shownBadges = null;
   function bindBadges(images) {
     if (images === shownBadges) return;
@@ -334,9 +340,14 @@ export function createCloth(canvas) {
     images.forEach((image, side) => {
       if (!image) return;
       gl.activeTexture(gl.TEXTURE1 + side);
-      if (!badgeTextures.has(image)) badgeTextures.set(image, texture(badgeCanvas(image)));
-      gl.bindTexture(gl.TEXTURE_2D, badgeTextures.get(image));
+      const known = badgeTextures.get(image) || texture(badgeCanvas(image));
+      badgeTextures.delete(image); badgeTextures.set(image, known);   // zuletzt benutzt steht hinten
+      gl.bindTexture(gl.TEXTURE_2D, known);
     });
+    for (const [image, old] of badgeTextures) {
+      if (badgeTextures.size <= MAX_BADGES) break;
+      gl.deleteTexture(old); badgeTextures.delete(image);
+    }
   }
 
   // badges: geladene Bilder [links, rechts] (auch null), badgeAlpha blendet sie statt des eigenen Wappens ein.

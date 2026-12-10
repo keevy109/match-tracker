@@ -18,15 +18,28 @@ export function buildGallery(section) {
   function load(print) {
     const media = print.firstElementChild;
     if (!media.dataset.photo) return;
-    if (media.dataset.poster) media.poster = media.dataset.poster;
+    if (media.dataset.poster) {
+      media.poster = media.dataset.poster;
+      // Auch dahinter: Safari nimmt das Standbild beim Start weg, bevor das erste Videobild da ist.
+      print.style.background = `url(${media.dataset.poster}) center / cover`;
+    }
     media.src = media.dataset.photo;
     delete media.dataset.photo;
+  }
+  // Weit entfernte Bilder wieder loslassen: 42 große Fotos auf einmal sind für ein Handy zu viel.
+  function unload(print) {
+    const media = print.firstElementChild;
+    if (media.dataset.photo) return;
+    media.dataset.photo = media.getAttribute('src');
+    media.removeAttribute('src');
+    if (media.poster) { media.removeAttribute('poster'); print.style.background = ''; }
+    media.load?.();   // nur Videos: hält den Decoder an
   }
   function show(progress, visible) {
     const way = progress * length, current = Math.max(0, starts.findLastIndex(start => start <= way));
     const at = current + (way - starts[current]) / steps[current];   // 0 … Anzahl: welches Bild gerade fällt
     prints.forEach((print, i) => {
-      if (at > i - 4) load(print);
+      if (at > i - 4 && at < i + 10) load(print); else if (at < i - 6 || at > i + 12) unload(print);
       let t = clamp((at - i) / .7);
       if (reduced.matches) t = Math.round(t);
       const fall = Math.pow(1 - t, 2), side = i % 2 ? 1 : -1, rest = side * (1.2 + i * 3 % 4 * .7);

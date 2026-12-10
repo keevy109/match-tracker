@@ -3,7 +3,7 @@
 // festen Textur, nur die fliegenden werden je Bild neu gezeichnet.
 const CARD = {width:11.1, height:15.4, pad:1.6}, STEP = {x:7, y:9};
 const HANDFULS = 8, HANDFUL_GAP = 115, SPREAD = 190, FLIGHT = 430;   // Millisekunden
-const MAX_PIXELS = 6.5e6;
+const MAX_PIXELS = Math.min(screen.width, screen.height) < 700 ? 2.6e6 : 6.5e6;   // auf dem Handy sparsam: Safari beendet Seiten, die zu viel Speicher belegen
 const COLOURS = [['#fff3dd', '#ffc98f', '#eb6230'], ['#eb6230', '#ffb027', '#f7f2ea'], ['#2a1c15', '#eb6230', '#ffb027'], ['#ffb027', '#fff3dd', '#17110f']];
 
 // Fester Zufall: Der Haufen sieht bei jedem Besuch gleich aus.
@@ -53,15 +53,11 @@ export function createPile(album, coveredArea) {
   // Aufwendig, deshalb nur einmal je Bildschirmgröße und möglichst schon vor dem Wurf.
   function prepare() {
     const size = `${album.parentElement.clientWidth}x${album.parentElement.clientHeight}`;
-    if (size === prepared) return wipe(lying);
+    if (size === prepared) return;
     prepared = size;
     const {em, ...next} = coveredArea();
     area = next;
     scale = Math.min(em * Math.min(devicePixelRatio, 2), Math.sqrt(MAX_PIXELS / (area.width * area.height)));
-    [resting, flying].forEach(canvas => {
-      canvas.width = area.width * scale; canvas.height = area.height * scale;
-      Object.assign(canvas.style, {left:`${area.x}em`, top:`${area.y}em`, width:`${area.width}em`, height:`${area.height}em`});
-    });
     sprites = images.filter(image => image.getAttribute('src') && image.complete && image.naturalWidth).flatMap((image, i) => {
       const sticker = image.parentElement, number = sticker.querySelector('i').textContent;
       const card = {image, number:/^\d+$/.test(number) ? number : '', name:sticker.querySelector('p b').textContent};
@@ -82,6 +78,13 @@ export function createPile(album, coveredArea) {
       spot.from = {x:area.width * (handful % 2 ? .78 : .22), y:area.height + 14};
     });
   }
+
+  // Große Leinwände gibt es nur, solange sie gebraucht werden; das Setzen der Größe leert sie auch.
+  function open(canvas) {
+    canvas.width = area.width * scale; canvas.height = area.height * scale;
+    Object.assign(canvas.style, {left:`${area.x}em`, top:`${area.y}em`, width:`${area.width}em`, height:`${area.height}em`});
+  }
+  const close = canvas => { canvas.width = canvas.height = 1; };
 
   function place(context, spot, height = 0, x = spot.x, y = spot.y, angle = spot.angle) {
     if (!spot.sprite) return;
@@ -104,7 +107,7 @@ export function createPile(album, coveredArea) {
     filled = true;
     await loaded();
     if (mine !== run) return;
-    prepare();
+    prepare(); open(resting); close(flying);
     spots.forEach(spot => place(lying, spot));
   }
 
@@ -113,7 +116,7 @@ export function createPile(album, coveredArea) {
     filled = true;
     await loaded();
     if (mine !== run) return;
-    prepare();
+    prepare(); open(resting); open(flying);
     const begin = performance.now();
     let waiting = spots.slice();
     const step = now => {
@@ -129,12 +132,12 @@ export function createPile(album, coveredArea) {
         }
         return true;
       });
-      if (waiting.length) requestAnimationFrame(step);
+      if (waiting.length) requestAnimationFrame(step); else close(flying);
     };
     requestAnimationFrame(step);
   }
 
-  function clear() { run++; filled = false; wipe(lying); wipe(moving); }
+  function clear() { run++; filled = false; close(resting); close(flying); }
 
   images[0]?.addEventListener('load', () => loaded().then(() => { if (!filled) prepare(); }), {once:true});
 
