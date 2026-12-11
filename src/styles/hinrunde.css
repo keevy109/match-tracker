@@ -47,14 +47,23 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .bar > a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .bar nav { display: flex; gap: 8px; font-size: 15px; }
 /* Der Hintergrund wird hinter den Pills abgedunkelt, damit weiße Schrift auch auf Fotos und Stickern lesbar bleibt. */
-.bar nav a {
+.bar nav :is(a, button) {
   padding: .4em .95em; border-radius: 999px; color: #fff; background: rgb(255 255 255 / var(--fill, .2)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / var(--ring, .3));
   -webkit-backdrop-filter: blur(10px) brightness(.62); backdrop-filter: blur(10px) brightness(.62); transition: background-color .18s, box-shadow .18s, transform .18s;
 }
 .bar nav a[aria-current] { --fill: .36; --ring: .85; }
-@media (hover: hover) { .bar nav a:hover { --fill: .34; --ring: .6; } .bar nav a[aria-current]:hover { --fill: .44; --ring: 1; } }
-.bar nav a:active, .bar nav a[aria-current]:active { --fill: .5; transform: scale(.95); }
-.bar nav a:focus-visible { outline-offset: 2px; }
+@media (hover: hover) { .bar nav :is(a, button):hover { --fill: .34; --ring: .6; } .bar nav a[aria-current]:hover { --fill: .44; --ring: 1; } }
+.bar nav :is(a, button):active, .bar nav a[aria-current]:active { --fill: .5; transform: scale(.95); }
+.bar nav :is(a, button):focus-visible { outline-offset: 2px; }
+/* Ton-Schalter: gleiche Pill, aber rund */
+.sound { display: grid; place-items: center; flex: none; width: 2.3em; border: 0; font: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.bar nav .sound { padding: 0; }
+.sound[hidden] { display: none; }
+.sound:focus-visible { outline: 3px solid currentColor; }
+.sound svg { width: 1.36em; height: 1.36em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound .is-box { fill: currentColor; }
+.sound .is-wave, .sound.is-on .is-cross { display: none; }
+.sound.is-on .is-wave { display: inline; }
 
 /* ── Pfeile: Bedienung ohne Scrollen ── */
 .steps { position: fixed; z-index: 2; left: max(calc(var(--edge) * .5 - 10px), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
@@ -133,8 +142,8 @@ main { position: relative; min-height: var(--screen); }
 .player div { margin-left: auto; width: min(30vw, 420px); transform: translateX(calc(var(--slide, 0) * 24vw)); }
 .player h3 { font-size: clamp(44px, 6.6vw, 104px); overflow-wrap: anywhere; }
 
-/* Auf dem Handy brauchen die fünf Pills die ganze Breite; „Start“ ersetzt dort den Namen, beide tun dasselbe. */
-@media (max-width: 560px) { .bar { justify-content: center; } .bar > a { display: none; } .bar nav { gap: .4em; font-size: clamp(12px, 3.7vw, 16px); } .bar nav a { padding-inline: .8em; } }
+/* Auf dem Handy brauchen die Pills samt Ton-Schalter die ganze Breite; „Start“ ersetzt dort den Namen, beide tun dasselbe. */
+@media (max-width: 640px) { .bar { justify-content: center; } .bar > a { display: none; } .bar nav { gap: .4em; font-size: clamp(12px, 3.7vw, 16px); } .bar nav a { padding-inline: .72em; } }
 @media (max-width: 700px), (max-aspect-ratio: 4/5) {
   .caption { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px; }
   .caption p { text-align: left; }
