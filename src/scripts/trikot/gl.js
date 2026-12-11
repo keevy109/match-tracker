@@ -78,7 +78,8 @@ void main() {
   vec3 eye = vec3(0., 0., 5.6);
   vView = eye - p;
   float w = (eye.z - p.z)/eye.z;
-  gl_Position = vec4((p.xy + vec2(0., uShift))*uScale, -p.z*.2*w, w);
+  // Perspektive wie von der Bildmitte aus gesehen, die Zeichenfläche folgt aber der Trikotmitte.
+  gl_Position = vec4((p.xy + vec2(0., uShift*(1. - w)))*uScale, -p.z*.2*w, w);
 }`;
 
 const JERSEY_FRAGMENT = `
@@ -153,6 +154,9 @@ void main() {
   color = vec4(clamp(shade, 0., 1.)*uAlpha, uAlpha);
 }`;
 
+// So weit reicht das Trikot samt Schwung und Perspektive, in halben Trikothöhen ab der Mitte.
+const REACH = {x:.95, y:1.2};
+
 // mesh: Binärdatei aus scripts/trikot-mesh.mjs (16 Byte je Punkt, danach 16-Bit-Indizes).
 export function createJersey(canvas, {name, number, crest, mesh}) {
   const gl = canvas.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true});
@@ -199,16 +203,21 @@ export function createJersey(canvas, {name, number, crest, mesh}) {
   }
 
   // height: Lage der Trikotmitte über der Bildmitte, in Bildschirmhöhen.
-  return ({turn, time, alpha = 1, unit, height = 0, swing = 0, kit = [0, 0, 0], print = {name, number}}) => {
+  // largest: größte vorkommende halbe Trikothöhe; danach richtet sich die Zeichenfläche, damit sie nicht ständig ihre Größe ändert.
+  return ({turn, time, alpha = 1, unit, largest, height = 0, swing = 0, kit = [0, 0, 0], print = {name, number}}) => {
     // Ganz aus dem Bild (Album, Impressionen): Die geglättete Zeichenfläche ist der größte Speicherposten der Seite.
     if (Math.abs(height) - unit * 1.15 > .5) { if (canvas.width > 1) canvas.width = canvas.height = 1; return; }
+    const {clientWidth:stageWidth, clientHeight:stageHeight} = canvas.parentElement;
+    const high = Math.round(largest * REACH.y * 2 * stageHeight), wide = Math.min(stageWidth, Math.round(largest * REACH.x * 2 * stageHeight));
+    if (canvas.clientWidth !== wide || canvas.clientHeight !== high) { canvas.style.width = `${wide}px`; canvas.style.height = `${high}px`; }
+    canvas.style.transform = `translate(${(stageWidth - wide) / 2}px, ${((.5 - height) * stageHeight - high / 2).toFixed(2)}px)`;
     fit(canvas, Math.min(devicePixelRatio || 1, 2));
     printBack(print);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (alpha <= 0) return;
     // unit: halbe Trikothöhe in Bildschirmhöhen.
-    gl.uniform2f(uniforms.uScale, unit * 2 * canvas.height / canvas.width, unit * 2);
+    gl.uniform2f(uniforms.uScale, unit * 2 * stageHeight / wide, unit * 2 * stageHeight / high);
     gl.uniform1f(uniforms.uTurn, turn);
     gl.uniform1f(uniforms.uTime, time);
     gl.uniform1f(uniforms.uTilt, 0.07);
@@ -241,13 +250,21 @@ float height(vec2 p) {
 }
 void main() {
   vec2 px = gl_FragCoord.xy, p = px/uSize.y*2.2;
+  // Hintergrund der Bühne: oben in der Mitte etwas heller. Hier statt im CSS, das spart eine bildschirmgroße Ebene.
+  vec2 middle = uSize*vec2(.5, .55);
+  vec3 ground = mix(vec3(.1137, .0863, .0784), vec3(.0706, .0549, .0510), min(1., length(px - middle)/(.7*length(middle)))) + (hash(px) - .5)*.004;
+  // Band wischt von oben nach unten auf, danach öffnet sich der Stoff zur Seite.
+  float wipe = step(1. - uStripe, px.y/uSize.y);
+  float reach = mix(uBand, uSize.x*.5 + 2., uOpen);
+  float alpha = wipe*(1. - smoothstep(reach - 1., reach + 1., abs(px.x - uSize.x*.5)));
+  float x = (px.x - uSize.x*.5)/uBand;           // -1 … 1 innerhalb des Streifenbands
+  float edge = fwidth(x);
+  if (alpha <= 0. || uStripe <= 0.) { color = vec4(ground, 1.); return; }
   float e = .012, h = height(p);
   vec3 N = normalize(vec3(h - height(p + vec2(e, 0.)), h - height(p + vec2(0., e)), e*1.15));
   float light = clamp(dot(N, normalize(vec3(-.5, .62, .6))), 0., 1.);
   float shine = pow(clamp(dot(N, normalize(vec3(-.36, .46, .95))), 0., 1.), 14.);
 
-  float x = (px.x - uSize.x*.5)/uBand;           // -1 … 1 innerhalb des Streifenbands
-  float edge = fwidth(x);
   float band = 1. - smoothstep(1. - edge, 1. + edge, abs(x));
   vec3 dark = vec3(.170, .138, .128);
   vec3 stripe = mix(vec3(.93, .27, .035), vec3(.012), smoothstep(-edge, edge, x));
@@ -271,13 +288,7 @@ void main() {
   }
   vec3 cloth = mix(dark, stripe, band);
   vec3 lit = cloth*(.10 + 1.25*light*light) + mix(vec3(.11, .085, .075)*(1. + crest*.8), vec3(.10), band)*shine + vec3(.030, .023, .020)*crest*(1. - band) + glow;
-
-  // Band wischt von oben nach unten auf, danach öffnet sich der Stoff zur Seite.
-  float wipe = step(1. - uStripe, px.y/uSize.y);
-  float reach = mix(uBand, uSize.x*.5 + 2., uOpen);
-  float inside = 1. - smoothstep(reach - 1., reach + 1., abs(px.x - uSize.x*.5));
-  float alpha = wipe*inside;
-  color = vec4(lit*alpha, alpha);
+  color = vec4(mix(ground, lit, alpha), 1.);
 }`;
 
 // Vereinswappen als Umriss mit ausgesparten Streifen, nachgezeichnet im Raster 900 × 900.
@@ -355,9 +366,6 @@ export function createCloth(canvas) {
   return ({time, stripe, open, badges, badgeAlpha = 0, profile = false}) => {
     fit(canvas, 1);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    if (stripe <= 0) return;
     gl.uniform2f(uniforms.uSize, canvas.width, canvas.height);
     // Das Wappen füllt die Höhe, auf schmalen Displays die Breite.
     const crest = Math.min(canvas.height * 1.36, canvas.width * 1.36);

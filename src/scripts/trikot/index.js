@@ -24,12 +24,15 @@ const loadImage = url => new Promise((resolve, reject) => {
   image.onload = () => resolve(image); image.onerror = reject; image.src = url;
 });
 
-// Bilder für den Stoff nur einmal laden; das eigene Wappen steht bei jedem Spiel. Fehlt eines: null.
-const clothImages = new Map();
+// Bilder für den Stoff; das eigene Wappen steht bei jedem Spiel. Fehlt eines: null.
+// Nur die zuletzt gebrauchten bleiben im Speicher, der Rest kommt bei Bedarf aus dem Browser-Cache.
+const clothImages = new Map(), MAX_CLOTH_IMAGES = 12;
 function loadClothImage(url) {
   if (!url) return null;
-  if (!clothImages.has(url)) clothImages.set(url, loadImage(url).catch(() => null));
-  return clothImages.get(url);
+  const image = clothImages.get(url) || loadImage(url).catch(() => null);
+  clothImages.delete(url); clothImages.set(url, image);
+  if (clothImages.size > MAX_CLOTH_IMAGES) clothImages.delete(clothImages.keys().next().value);
+  return image;
 }
 
 // Das Wappen sitzt im Logo links im Kreis; für die Brust zählt nur das Schild.
@@ -126,6 +129,23 @@ export async function init(stage, track) {
     Promise.all(stop.element.badges.map(loadClothImage)).then(images => { stop.badges = images; if (reduced.matches) render(); });
   }
 
+  function load(stop) {
+    if (stop.loaded) return;
+    stop.loaded = true;
+    loadBadges(stop);
+    stop.element.querySelectorAll('img[data-src]').forEach(image => { image.src = image.dataset.src; image.removeAttribute('data-src'); });
+  }
+  // Weit entfernte Porträts und Wappen wieder loslassen, sonst sammeln sich alle im Speicher.
+  function unload(stop) {
+    if (!stop.loaded) return;
+    stop.loaded = stop.badgesRequested = false;
+    stop.badges = null;
+    stop.element.querySelectorAll('img[data-original]').forEach(image => {
+      if (!image.getAttribute('src')) return;
+      image.dataset.src = image.getAttribute('src'); image.removeAttribute('src');
+    });
+  }
+
   // Zählt die Zahl hoch, sobald sie zu sehen ist; läuft nach Zeit, nicht nach Scrollstand.
   function countUp(stop, shown) {
     if (reduced.matches || !/^\d+(:\d+)?$/.test(stop.digits)) return stop.digits;
@@ -193,8 +213,9 @@ export async function init(stage, track) {
     if (fade > 0) { ssv.draw(still ? 99 : time - begun - .3); berghausen.draw(still ? 99 : time - begun - 1); }
     else { ssv.release(); berghausen.release(); }
     top.style.opacity = bottom.style.opacity = fade;
-    top.style.transform = `translateY(${-Math.min(at, 1) * 24}%)`;
-    bottom.style.transform = `translateY(${-Math.min(at, 1) * 12}%)`;
+    top.style.visibility = bottom.style.visibility = fade > 0 ? 'visible' : 'hidden';
+    top.style.transform = `translateY(${-Math.min(at, 1) * .24 * stage.clientHeight}px)`;
+    bottom.style.transform = `translateY(${-Math.min(at, 1) * .12 * stage.clientHeight}px)`;
     drawCloth({
       time, stripe:smooth(at, .2, .6), open:smooth(at, .5, .9),
       badges:near.badges, badgeAlpha:near.badges ? 1 - smooth(distance, .2, .48) : 0, profile:near.pose === 'player',
@@ -226,6 +247,7 @@ export async function init(stage, track) {
       showDigits(value, near.digits, near.own, near.scores || value === near.digits);
     }
     digits.style.opacity = shown;
+    digits.style.visibility = shown > 0 ? 'visible' : 'hidden';
     digits.style.setProperty('--spread', (1 - shown).toFixed(3));
     stops.forEach((item, i) => {
       const offset = at - i;
@@ -235,9 +257,7 @@ export async function init(stage, track) {
         const now = i === index ? progress : Number(i < index);
         if (item.progress !== now) { item.progress = now; item.element.dispatchEvent(new CustomEvent('stage-progress', {detail:now})); }
       }
-      if (Math.abs(offset) >= 4) return;
-      loadBadges(item);
-      item.element.querySelectorAll('img[data-src]').forEach(image => { image.src = image.dataset.src; image.removeAttribute('data-src'); });
+      if (Math.abs(offset) < 4) load(item); else if (Math.abs(offset) > 7) unload(item);
     });
 
     // Um die Haltepunkte dreht das Trikot langsamer, dazwischen schneller.
@@ -247,7 +267,7 @@ export async function init(stage, track) {
     const aspect = stage.clientWidth / stage.clientHeight, blend = smooth(part, .05, .8);
     const from = poseOf(stop.pose, aspect), to = poseOf(next.pose, aspect);
     drawJersey({
-      time, alpha:enter, turn:turn - (1 - enter) * 1.4, swing:clamp(-speed * .04, -.22, .22),
+      largest:Math.max(...['hero', 'beat', 'player'].map(name => poseOf(name, aspect).unit)), time, alpha:enter, turn:turn - (1 - enter) * 1.4, swing:clamp(-speed * .04, -.22, .22),
       unit:mix(from.unit, to.unit, blend) * (.92 + .08 * enter), height:mix(from.height, to.height, blend),
       print:near.print, kit:[stop.kit, next.kit, smooth(part, .2, .8)],
     });

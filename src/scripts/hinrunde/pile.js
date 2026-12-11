@@ -43,7 +43,7 @@ function drawCard({image, number, name}, [light, accent, ink], scale) {
 export function createPile(album, coveredArea) {
   const [resting, flying] = album.querySelectorAll('.album-pile'), images = [...album.querySelectorAll('.slot:not(.is-wide, .is-crest) .sticker img')];
   const lying = resting.getContext('2d'), moving = flying.getContext('2d');
-  let area, scale, sprites = [], spots = [], run = 0, filled = false, prepared = '';
+  let area, em, scale, sprites = [], spots = [], run = 0, filled = false, prepared = '';
 
   const loaded = () => Promise.race([
     Promise.all(images.map(image => image.getAttribute('src') && image.complete && image.naturalWidth ? null : new Promise(done => image.addEventListener('load', done, {once:true})))),
@@ -55,8 +55,8 @@ export function createPile(album, coveredArea) {
     const size = `${album.parentElement.clientWidth}x${album.parentElement.clientHeight}`;
     if (size === prepared) return;
     prepared = size;
-    const {em, ...next} = coveredArea();
-    area = next;
+    area = coveredArea();
+    em = area.em;
     scale = Math.min(em * Math.min(devicePixelRatio, 2), Math.sqrt(MAX_PIXELS / (area.width * area.height)));
     sprites = images.filter(image => image.getAttribute('src') && image.complete && image.naturalWidth).flatMap((image, i) => {
       const sticker = image.parentElement, number = sticker.querySelector('i').textContent;
@@ -82,9 +82,11 @@ export function createPile(album, coveredArea) {
   // Große Leinwände gibt es nur, solange sie gebraucht werden; das Setzen der Größe leert sie auch.
   function open(canvas) {
     canvas.width = area.width * scale; canvas.height = area.height * scale;
-    Object.assign(canvas.style, {left:`${area.x}em`, top:`${area.y}em`, width:`${area.width}em`, height:`${area.height}em`});
+    // Kleiner angelegt und per CSS vergrößert: Safari zeichnet die Ebene sonst in voller Displayauflösung statt in der der Leinwand.
+    const zoom = Math.max(1, devicePixelRatio * em / scale);
+    Object.assign(canvas.style, {display:'', left:`${area.x}em`, top:`${area.y}em`, width:`${area.width / zoom}em`, height:`${area.height / zoom}em`, transform:`translateZ(-2px) scale(${zoom})`});
   }
-  const close = canvas => { canvas.width = canvas.height = 1; };
+  const close = canvas => { canvas.width = canvas.height = 1; canvas.style.display = 'none'; };
 
   function place(context, spot, height = 0, x = spot.x, y = spot.y, angle = spot.angle) {
     if (!spot.sprite) return;
@@ -102,6 +104,9 @@ export function createPile(album, coveredArea) {
 
   const wipe = context => { context.setTransform(1, 0, 0, 1, 0, 0); context.clearRect(0, 0, context.canvas.width, context.canvas.height); };
 
+  // Liegt der Haufen, sind die einzelnen Sticker überflüssig.
+  const forget = () => { sprites.forEach(canvas => { canvas.width = canvas.height = 0; }); sprites = []; spots = []; prepared = ''; };
+
   async function fill() {
     const mine = ++run;
     filled = true;
@@ -109,6 +114,7 @@ export function createPile(album, coveredArea) {
     if (mine !== run) return;
     prepare(); open(resting); close(flying);
     spots.forEach(spot => place(lying, spot));
+    forget();
   }
 
   async function toss() {
@@ -132,7 +138,7 @@ export function createPile(album, coveredArea) {
         }
         return true;
       });
-      if (waiting.length) requestAnimationFrame(step); else close(flying);
+      if (waiting.length) requestAnimationFrame(step); else { close(flying); forget(); }
     };
     requestAnimationFrame(step);
   }
@@ -141,6 +147,7 @@ export function createPile(album, coveredArea) {
 
   images[0]?.addEventListener('load', () => loaded().then(() => { if (!filled) prepare(); }), {once:true});
 
+  close(resting); close(flying);
   let timer = 0;
   new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (filled) fill(); }, 200); }).observe(album.parentElement);
   // Oberkante des sichtbaren Tischs in em: So weit muss das Album rutschen, bis es aus dem Bild ist.

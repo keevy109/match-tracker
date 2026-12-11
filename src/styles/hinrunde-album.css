@@ -1,11 +1,12 @@
 /* Album und Impressionen liegen auf demselben Tisch und werden gemeinsam ausgeblendet.
    Der Tisch ist immer so hoch wie der Bildschirm ohne Browserleisten: So bleibt beim Einklappen kein Streifen frei und nichts springt. */
-.table { position: absolute; inset: 0 0 auto; height: var(--screen); pointer-events: none; }
+.table { position: fixed; inset: 0 0 auto; height: var(--screen); pointer-events: none; }
 
 /* ── Sammelalbum ───────────────────────────────────────────────── */
 /* 1em = 1/40 der Seitenbreite: Alles im Album wächst und schrumpft mit. */
 /* Unsichtbar heißt hier wirklich weg: Buch und Fotos belegen sonst auch dann Grafikspeicher, wenn man ganz woanders ist. */
 .album-stop:not(.is-near), .gallery:not(.is-near) { visibility: hidden; }
+.album-stop, .gallery { top: 0; }
 .album-stop { overflow: hidden; transition: opacity .18s, visibility .18s; --page: min(39vw, calc((100vh - 96px) / 1.4)); perspective: calc(var(--page) * 3); align-items: center; justify-content: center; padding: 58px 0 22px; }
 .album-stop.is-active { transition: none; }
 .album { --thick: 2.7em; position: relative; flex: none; width: calc(var(--page) * 2); height: calc(var(--page) * 1.32); font-size: calc(var(--page) / 40); transform-style: preserve-3d; }
@@ -27,21 +28,22 @@
 /* Einzelne Lagen stehen leicht über, damit der Block nicht wie ein Brett wirkt. */
 .sheet { position: absolute; inset: .1em -.28em -.3em 0; background: #d9ccbb; border-radius: 0 .7em .7em 0; transform: translateZ(calc(var(--thick) * .42)); box-shadow: 0 0 .5em #0007; }
 .sheet + .sheet { inset: 0 -.14em -.14em 0; background: #ece2d4; transform: translateZ(calc(var(--thick) * .72)); }
-/* Die Kopfzeile bleibt über dem Stickerhaufen lesbar. */
-.album-stop::after { content: ''; position: absolute; inset: 0 0 auto; height: 120px; background: linear-gradient(#000d, #0000); pointer-events: none; }
+/* Die Kopfzeile bleibt über dem Stickerhaufen lesbar. Eigene kleine Ebene, sonst belegt der ganze Abschnitt eine bildschirmgroße. */
+.album-stop::after { will-change: transform; content: ''; position: absolute; inset: 0 0 auto; height: 120px; background: linear-gradient(#000d, #0000); pointer-events: none; }
 .book { position: absolute; inset: 0; transform-style: preserve-3d; }
-.album-pile { position: absolute; transform: translateZ(-2px); }
-.album-shadow { position: absolute; inset: 1em -1em -2.5em calc(50% - var(--open, 0) * 50% - 1em); background: #000; opacity: calc(.25 + var(--near, 1) * .6); filter: blur(1.6em); transform: translateZ(calc(-1px - var(--air, 0em))); }
+.album-pile { position: absolute; transform-origin: 0 0; }
+/* Schatten und Lichtstreif sind weich: auf ein Viertel verkleinert gezeichnet und vierfach vergrößert, das spart 15/16 des Speichers. */
+.album-shadow { position: absolute; top: 1em; left: calc(50% - var(--open, 0) * 50% - 1em); width: calc((50% + var(--open, 0) * 50% + 2em) / 4); height: calc((100% + 1.5em) / 4); background: #000; opacity: calc(.25 + var(--near, 1) * .6); filter: blur(.4em); transform-origin: 0 0; transform: translateZ(calc(-1px - var(--air, 0em))) scale(4); }
 /* Zweiter, weiter Schatten: Das Licht kommt von links oben. */
-.album-shadow::after { content: ''; position: absolute; inset: 2em -4.5em -5em 3em; background: #000; opacity: .6; border-radius: 3em; }
+.album-shadow::after { content: ''; position: absolute; inset: .5em -1.125em -1.25em .75em; background: #000; opacity: .6; border-radius: .75em; }
 /* Wölbung: Zum Bund hin fällt die Seite ab, kurz davor fängt sie Licht. */
 .page:not(.cover)::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(var(--bund, 90deg), #000a, #0005 3%, #0002 8%, #fff0 13%, #fff5 21%, #fff0 36%, #fff0 86%, #0003), radial-gradient(ellipse 16% 2.2% at var(--fold, 0%) 0, #0d0908 96%, #0d090800), linear-gradient(180deg, #fff2, #fff0 30%, #0000 70%, #0002); }
 .page-1, .page-3 { --bund: 270deg; --fold: 100%; }
 /* Wandernder Lichtstreif auf dem gestrichenen Papier und dem Umschlag */
 .gloss { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.gloss i { position: absolute; inset: -20% 0; background: linear-gradient(108deg, #fff0 34%, #fff3 45%, #fff7 50%, #fff2 54%, #fff0 64%); transform: translateX(var(--glare, 0%)); will-change: transform; }
+.gloss i { position: absolute; left: 0; top: -20%; width: 25%; height: 35%; transform-origin: 0 0; background: linear-gradient(108deg, #fff0 34%, #fff3 45%, #fff7 50%, #fff2 54%, #fff0 64%); transform: scale(4) translateX(var(--glare, 0%)); will-change: transform; }
 .page:not(.cover) .gloss { opacity: .62; }
-.page-2 .gloss i, .page-4 .gloss i { transform: translateX(calc(var(--glare, 0%) + 45%)); }
+.page-2 .gloss i, .page-4 .gloss i { transform: scale(4) translateX(calc(var(--glare, 0%) + 45%)); }
 .page-1, .page-3 { transform: rotateY(180deg); border-radius: .8em 0 0 .8em; }
 /* Farbflächen der Seiten; der dunkle Verlauf sitzt jeweils am Bund. */
 .page-1 { background: linear-gradient(168deg, var(--paper) 41%, var(--orange) 41.2% 78%, #17110f 78.2%); }
@@ -90,7 +92,7 @@
 /* ── Impressionen ──────────────────────────────────────────────── */
 .gallery { align-items: center; justify-content: center; padding: 0; }
 /* Die Höhe ist ausgerechnet statt per aspect-ratio: Safari stauchte die Fotos sonst zu schmalen Streifen. */
-.print { --width: min(86vw, 1180px, 72vh * var(--ratio)); position: absolute; inset: 0; margin: auto; width: var(--width); height: calc(var(--width) / (var(--ratio))); box-sizing: content-box; border: clamp(6px, .9vw, 12px) solid #fff; background: #ddd5cc; box-shadow: 0 10px 34px #0009; visibility: hidden; }
+.print { will-change: transform; --width: min(86vw, 1180px, 72vh * var(--ratio)); position: absolute; inset: 0; margin: auto; width: var(--width); height: calc(var(--width) / (var(--ratio))); box-sizing: content-box; border: clamp(6px, .9vw, 12px) solid #fff; background: #ddd5cc; box-shadow: 0 10px 34px #0009; visibility: hidden; }
 .print img, .print video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .print figcaption { position: absolute; left: 0; bottom: 0; padding: 4px 10px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.4; }
 
