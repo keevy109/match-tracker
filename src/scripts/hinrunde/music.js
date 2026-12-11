@@ -1,15 +1,17 @@
 // Hintergrundmusik in Dauerschleife mit Ton-Schalter in der Kopfzeile.
 // Browser lassen Ton erst nach einem Tipp, Klick oder Tastendruck zu (Scrollen zählt nicht). Klappt der Start beim Laden
-// nicht, beginnt die Musik deshalb mit der ersten Eingabe. Wer sie ausschaltet, hat auch beim nächsten Besuch Ruhe.
-const KEY = 'hinrunde_musik', GESTURES = ['pointerup', 'click', 'keydown'];
+// nicht, beginnt die Musik deshalb mit der ersten Eingabe. Sie ist immer an, außer jemand hat sie
+// ausgeschaltet: Das merkt sich der Browser bis zum Wiedereinschalten.
+const KEY = 'hinrunde_musik';
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];   // je nach Browser zählt erst das Loslassen
 
-const remembered = () => { try { return localStorage.getItem(KEY) !== 'aus'; } catch { return true; } };
-const remember = on => { try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch {} };
+const isMuted = () => { try { return localStorage.getItem(KEY) === 'aus'; } catch { return false; } };
+const setMuted = muted => { try { if (muted) localStorage.setItem(KEY, 'aus'); else localStorage.removeItem(KEY); } catch {} };
 
 export function initMusic(button, url) {
   const audio = new Audio();
   audio.preload = 'none'; audio.loop = true; audio.src = url;
-  let wanted = remembered();
+  let wanted = !isMuted();
 
   // Der Schalter zeigt, was wirklich zu hören ist, nicht nur, was gewünscht ist.
   function show() {
@@ -27,7 +29,7 @@ export function initMusic(button, url) {
 
   button.addEventListener('click', () => {
     wanted = audio.paused;
-    remember(wanted);
+    setMuted(!wanted);
     if (wanted) play(); else { listen(false); audio.pause(); }
   });
   ['play', 'pause'].forEach(type => audio.addEventListener(type, show));
