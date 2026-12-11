@@ -102,11 +102,11 @@ export function initSteps(nav, stage) {
     button.addEventListener('click', () => { if (!held) glide(direction); held = false; });
   });
 
-  // Eigenes Scrollen und Klicks ins Menü haben immer Vorrang.
+  // Eigenes Scrollen und Klicks ins Menü haben immer Vorrang; der Ton-Schalter unterbricht den Durchlauf nicht.
   addEventListener('wheel', stop, {passive:true});
   nav.addEventListener('pointercancel', stop);   // Wischen, das auf einem Knopf beginnt
-  addEventListener('pointerdown', event => { if (!event.target.closest?.('.steps')) stop(); }, {passive:true});
-  addEventListener('keydown', event => { if (!event.target.closest?.('.steps') || !['Enter', ' ', 'Tab', 'Shift'].includes(event.key)) stop(); });
+  addEventListener('pointerdown', event => { if (!event.target.closest?.('.steps, .sound')) stop(); }, {passive:true});
+  addEventListener('keydown', event => { if (!event.target.closest?.('.steps, .sound') || !['Enter', ' ', 'Tab', 'Shift'].includes(event.key)) stop(); });
   const update = () => buttons.forEach(button => {
     const done = button.value === '1' ? scrollY >= limit() - 4 : scrollY <= 4;
     button.classList.toggle('is-done', done);

@@ -3,6 +3,7 @@ import { init as initStage } from './trikot/index.js';
 import { load, loadSeasonReview } from './api.js';
 import { buildAlbum } from './hinrunde/album.js';
 import { buildGallery } from './hinrunde/gallery.js';
+import { initMusic } from './hinrunde/music.js';
 import { initSteps } from './hinrunde/steps.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -191,6 +192,7 @@ function markCurrent(stage) {
 }
 
 buildGallery($('.gallery'));
+initMusic($('.sound'), `${BASE}uploads/hinrunde/musik.m4a`);
 initStage($('[data-trikot-stage]'), $('[data-track]')).then(async stage => {
   await review;
   stage.refresh();
