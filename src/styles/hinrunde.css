@@ -20,14 +20,16 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ── Bühne ── */
-.stage { position: fixed; inset: 0 0 auto; height: var(--screen); overflow: hidden; background: radial-gradient(circle at 50% 45%, #1d1614, var(--ink) 70%); }
+.stage { position: fixed; inset: 0 0 auto; height: var(--screen); overflow: hidden; background: var(--ink); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage [data-layer=jersey] { inset: 0 auto auto 0; }   /* Größe und Lage setzt gl.js: nur so groß wie das Trikot */
 .digits {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  /* Ohne eigene Höhe: Die Grafikebene ist dann nur so groß wie die Ziffern, nicht wie der Bildschirm. */
+  position: absolute; inset: 50% 0 auto; height: 0; margin-top: -6vh; display: flex; align-items: center; justify-content: center;
   /* Bei --spread 1 stecken die Ziffern hinter dem Trikot. */
   --unit: min(29vh, 36vw);
   gap: calc(var(--unit) * (var(--open) - (var(--open) + .46) * var(--spread, 1))); --open: .44;
-  padding-bottom: 12vh; opacity: 0;
+  opacity: 0;
   /* --chars: Zeichen je Seite; zweistellige Ergebnisse wie 20:0 werden kleiner gesetzt. */
   font: 400 min(62vh, 76vw, (94vw - var(--unit) * var(--open)) / (var(--chars, 1) * .94))/1 var(--display);
 }
@@ -85,14 +87,15 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 /* ── Haltepunkte ── */
 /* Die Höhe der Strecke setzt das Skript, sobald alle Haltepunkte feststehen. */
 main { position: relative; min-height: var(--screen); }
-/* Oben und unten am sichtbaren Bereich verankert statt mit fester Höhe: folgt auf dem Handy den ein- und ausklappenden Browserleisten. */
-.view { position: fixed; inset: 0; overflow-x: clip; }
+/* Nur eine Linie am unteren Rand des sichtbaren Bereichs, an der die Texte hängen: folgt auf dem Handy den ein- und ausklappenden
+   Browserleisten. Ohne eigene Höhe belegt sie keine bildschirmgroße Grafikebene. */
+.view { position: fixed; inset: auto 0 0; height: 0; overflow-x: clip; }
 .caption {
-  position: absolute; inset: 0; padding: 24px var(--edge) clamp(24px, 5vh, 56px);
+  position: absolute; inset: auto 0 0; padding: 24px var(--edge) clamp(24px, 5vh, 56px);
   display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
   opacity: 0; pointer-events: none;
 }
-/* Nur was zu sehen ist, bekommt eine eigene Grafikebene. Fast 50 bildschirmgroße Ebenen brachten Safari auf dem iPhone zum Absturz.
+/* Nur was zu sehen ist, bekommt eine eigene Grafikebene, und die ist nur so hoch wie ihr Inhalt. Fast 50 bildschirmgroße Ebenen brachten Safari auf dem iPhone zum Absturz.
    Der Rest schrumpft auf einen Punkt und bleibt so für Tastatur und Vorlesehilfen erreichbar. */
 .caption.is-near { will-change: opacity, transform; }
 .caption:not(.is-near, .album-stop, .gallery) { inset: 0 auto auto 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -138,7 +141,7 @@ main { position: relative; min-height: var(--screen); }
   .caption.is-pair { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .caption.is-pair h2 { font-size: clamp(30px, 9vw, 72px); }
   .closing, .game-side { align-items: flex-start; }
-  .digits { padding-bottom: 22vh; }
+  .digits { margin-top: -11vh; }
   .digits.is-score { --open: 1.34; }
   .scorer { right: 0; width: min(42vw, 22vh); }
   .player img { left: auto; right: 0; width: min(62vw, 48vh); }

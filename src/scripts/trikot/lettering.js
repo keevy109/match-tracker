@@ -48,7 +48,8 @@ function layout(word, gap, salt) {
   return {strokes, width:x - gap, duration:Math.max(...strokes.map(stroke => stroke.start)) + STROKE_TIME};
 }
 
-// box(breite, höhe) liefert den Rahmen des Worts in Pixeln: {x, y, width, height}.
+// box(breite, höhe) liefert den Rahmen des Worts in der Bühne, in Pixeln: {x, y, width, height}.
+// Die Leinwand ist nur ein Streifen rund um diesen Rahmen, nicht die ganze Bühne.
 // Das Wort füllt die Breite; fehlt Höhe, wird es schmaler, nie umgebrochen.
 export function createLettering(canvas, {word, gap = .3, salt = 0, box}) {
   const ctx = canvas.getContext('2d');
@@ -56,14 +57,15 @@ export function createLettering(canvas, {word, gap = .3, salt = 0, box}) {
   let drawn = [], key = '', latest = 0;
   const draw = seconds => {
     const density = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.round(canvas.clientWidth * density), h = Math.round(canvas.clientHeight * density);
+    const {clientWidth:width0, clientHeight:height0} = canvas.parentElement, w = Math.round(width0 * density);
+    const frame = box(w, height0 * density), space = frame.height * .25, above = Math.max(0, Math.floor(frame.y - space));
+    const h = Math.ceil(frame.y + frame.height + space) - above;
     // Neue Größe oder zurückgestellte Uhr: Leinwand leeren und von vorn schreiben.
-    if (key !== `${w}x${h}` || seconds < latest) { key = `${w}x${h}`; canvas.width = w; canvas.height = h; drawn = strokes.map(() => 0); }
+    if (key !== `${w}x${h}` || seconds < latest) { key = `${w}x${h}`; canvas.width = w; canvas.height = h; canvas.style.top = `${above / density}px`; canvas.style.height = `${h / density}px`; drawn = strokes.map(() => 0); }
     latest = seconds;
-    const frame = box(w, h);
     // Auf schmalen Displays werden die Buchstaben höher als breit, damit sie kräftig bleiben.
     const tall = Math.min(frame.height, frame.width / width * 1.75), wide = Math.min(frame.width / width, tall);
-    const ox = frame.x + (frame.width - width * wide) / 2, oy = frame.y + (frame.height - tall) / 2;
+    const ox = frame.x + (frame.width - width * wide) / 2, oy = frame.y - above + (frame.height - tall) / 2;
     const brush = Math.sqrt(tall * wide) * .165;
     ctx.strokeStyle = '#f6f1e8';
     ctx.lineCap = 'round';
