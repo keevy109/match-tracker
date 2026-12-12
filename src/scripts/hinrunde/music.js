@@ -1,9 +1,9 @@
 // Hintergrundmusik in Dauerschleife mit Ton-Schalter in der Kopfzeile.
-// Browser lassen Ton erst nach einem Tipp, Klick oder Tastendruck zu (Scrollen zählt nicht). Klappt der Start beim Laden
-// nicht, beginnt die Musik deshalb mit der ersten Eingabe. Sie ist immer an, außer jemand hat sie
+// Browser lassen Ton erst nach einem Tipp, Klick oder Tastendruck zu. Wischen zählt nicht, das Mausrad nur in Safari.
+// Klappt der Start beim Laden nicht, beginnt die Musik deshalb mit der ersten Eingabe. Sie ist immer an, außer jemand hat sie
 // ausgeschaltet: Das merkt sich der Browser bis zum Wiedereinschalten.
 const KEY = 'hinrunde_musik';
-const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];   // je nach Browser zählt erst das Loslassen
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown', 'wheel'];   // je nach Browser zählt erst das Loslassen
 
 const isMuted = () => { try { return localStorage.getItem(KEY) === 'aus'; } catch { return false; } };
 const setMuted = muted => { try { if (muted) localStorage.setItem(KEY, 'aus'); else localStorage.removeItem(KEY); } catch {} };
@@ -21,7 +21,7 @@ export function initMusic(button, url) {
     button.title = button.getAttribute('aria-label');
   }
   function unlock(event) { if (!event.target.closest?.('.sound')) play(); }
-  const listen = on => GESTURES.forEach(type => (on ? addEventListener : removeEventListener)(type, unlock));
+  const listen = on => GESTURES.forEach(type => (on ? addEventListener : removeEventListener)(type, unlock, {passive:true}));
   async function play() {
     try { await audio.play(); listen(false); } catch { if (wanted && audio.paused) listen(true); }
     show();
