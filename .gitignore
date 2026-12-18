@@ -8,6 +8,7 @@ backups/
 
 # Arbeitsergebnisse und Datenabzüge: nur lokal, das Repo ist öffentlich
 /outputs/
+/tmp/
 
 # Eigenständiges Repo (privat: keevy109/matchtracker-service), nicht Teil dieser Seite
 /matchtracker-service/
