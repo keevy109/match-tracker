@@ -6,6 +6,9 @@ dist/
 .claude/settings.local.json
 backups/
 
+# Arbeitsergebnisse und Datenabzüge: nur lokal, das Repo ist öffentlich
+/outputs/
+
 # Eigenständiges Repo (privat: keevy109/matchtracker-service), nicht Teil dieser Seite
 /matchtracker-service/
 .claude/worktrees/
