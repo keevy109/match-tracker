@@ -91,7 +91,10 @@ function readStops(track) {
   });
 }
 
-export async function init(stage, track) {
+// started: Versprechen; bis es sich löst, wartet der Auftritt von Schriftzug und Trikot.
+export async function init(stage, track, started = Promise.resolve()) {
+  let waiting = true;
+  started.then(() => { waiting = false; });
   const layer = name => stage.querySelector(`[data-layer="${name}"]`);
   const digits = layer('digits'), [left, right] = digits.children;
   await document.fonts.load('400 100px Anton', 'SSV26').catch(() => {});
@@ -278,6 +281,7 @@ export async function init(stage, track) {
     const delta = Math.min(.25, (now - last) / 1000), target = scrolled();
     last = now;
     time += delta;
+    if (waiting) begun = time;
     // Kurz nachlaufen lassen, damit das Mausrad nicht ruckelt; große Sprünge direkt übernehmen.
     const jump = Math.abs(target - scroll) > 2.5;
     scroll = jump ? target : mix(scroll, target, 1 - Math.exp(-delta * 10));

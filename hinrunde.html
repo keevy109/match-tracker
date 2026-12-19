@@ -14,6 +14,17 @@
 <link rel="stylesheet" href="/src/styles/hinrunde-album.css">
 </head>
 <body data-until="2026-12-31">
+<!-- Startfenster: öffnet das Skript beim Laden; der Klick darin startet auch die Musik. -->
+<dialog class="intro" tabindex="-1" aria-labelledby="intro-title" aria-describedby="intro-text">
+  <h2 id="intro-title">Unsere Hinrunde 2026/27</h2>
+  <p id="intro-text">Alle Spiele und Tore, der ganze Kader, unser Sammelalbum und die schönsten Bilder. Einfach scrollen oder links auf Play tippen.</p>
+  <div class="intro-choice">
+    <button type="button" class="button" value="an">Mit Musik starten</button>
+    <button type="button" class="button" value="aus">Ohne Musik starten</button>
+  </div>
+  <p class="intro-note">Die Musik kannst du oben rechts jederzeit ein- und ausschalten.</p>
+</dialog>
+
 <!-- Bühne: steht fest hinter der Seite, das Trikot dreht sich mit dem Scrollen. -->
 <div class="stage" data-trikot-stage data-name="SSV Berghausen" data-number="26" aria-hidden="true">
   <canvas data-layer="cloth"></canvas>

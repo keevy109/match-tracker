@@ -3,6 +3,7 @@ import { init as initStage } from './trikot/index.js';
 import { load, loadSeasonReview } from './api.js';
 import { buildAlbum } from './hinrunde/album.js';
 import { buildGallery } from './hinrunde/gallery.js';
+import { initIntro } from './hinrunde/intro.js';
 import { initMusic } from './hinrunde/music.js';
 import { initSteps } from './hinrunde/steps.js';
 
@@ -192,8 +193,8 @@ function markCurrent(stage) {
 }
 
 buildGallery($('.gallery'));
-initMusic($('.sound'), `${BASE}uploads/hinrunde/musik.m4a`);
-initStage($('[data-trikot-stage]'), $('[data-track]')).then(async stage => {
+const started = initIntro($('.intro'), initMusic($('.sound'), `${BASE}uploads/hinrunde/musik.m4a`));
+initStage($('[data-trikot-stage]'), $('[data-track]'), started).then(async stage => {
   await review;
   stage.refresh();
   const jump = () => { const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (target) stage.jumpTo(target); };

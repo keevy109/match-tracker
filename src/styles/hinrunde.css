@@ -65,6 +65,25 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .sound .is-wave, .sound.is-on .is-cross { display: none; }
 .sound.is-on .is-wave { display: inline; }
 
+/* ── Startfenster ── */
+.intro {
+  width: min(560px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: clamp(24px, 5vw, 44px); overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 20px; color: var(--paper); background: #241b18; outline: none;
+}
+.intro:not([open]) { display: none; }
+.intro::backdrop { background: #0009; }
+:root:has(.intro[open]) { overflow: hidden; }
+.intro h2 { font-size: clamp(38px, 9vw, 62px); }
+.intro p { margin-top: 16px; font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+.intro-choice { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.intro .button { flex: 1 0 auto; border: 0; font: 600 17px/1.5 var(--sans); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.intro .button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* Hervorgehoben ist „Mit Musik“, nach früherem Stummschalten „Ohne Musik“. */
+.intro:not(.is-muted) .button[value=an], .intro.is-muted .button[value=aus] { background: var(--orange); }
+.intro:not(.is-muted) .button[value=aus], .intro.is-muted .button[value=an] { color: var(--paper); background: none; box-shadow: inset 0 0 0 2px #fff6; }
+@media (hover: hover) { .intro .button:hover { color: var(--ink); background: var(--paper); box-shadow: none; } }
+.intro .intro-note { font-size: 15px; color: #cbbfb5; }
+
 /* ── Pfeile: Bedienung ohne Scrollen ── */
 .steps { position: fixed; z-index: 2; left: max(calc(var(--edge) * .5 - 10px), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
 .steps[hidden] { display: none; }
